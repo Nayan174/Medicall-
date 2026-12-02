@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: medicall-medicine-reminder
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: ADMIN_EMAIL
+        value: admin@medicall.app
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ENABLE_DEMO
+        value: "true"

@@ -1,0 +1,9 @@
+{
+  "name": "medicall-fullstack",
+  "version": "1.1.0",
+  "description": "MediCall - multilingual medicine reminder (Node.js + Express + JSON store)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "dependencies": { "express": "^4.21.2" },
+  "engines": { "node": ">=18.0.0" }
+}

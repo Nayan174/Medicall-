@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCall — Full-Stack Medicine Reminder System</title>
+  <meta name="description" content="MediCall - multilingual medicine reminder with loud alarms." />
+  <meta name="theme-color" content="#47745C" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%2347745C%27/%3E%3Cpath d=%27M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7z%27 fill=%27%23F7F3EE%27/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config={darkMode:"class"}</script>
+  <style>
+    :root {
+      --bg-main: #F7F3EE;
+      --bg-surface: #FFFFFF;
+      --bg-card: #EFE9E0;
+      --bg-sage: #C6D8CF;
+      --text-primary: #1F3328;
+      --text-secondary: #53645B;
+      --accent-green: #47745C;
+      --accent-green-dark: #355946;
+      --accent-caramel: #85613B;
+      --accent-caramel-dark: #6F502F;
+      --caramel-text: #85613B;
+      --green-text: #355946;
+      --border-subtle: rgba(71, 116, 92, 0.22);
+    }
+
+    html.dark {
+      --bg-main: #121D17;
+      --bg-surface: #1A2921;
+      --bg-card: #22352B;
+      --bg-sage: #2A4236;
+      --text-primary: #F7F3EE;
+      --text-secondary: #C6D8CF;
+      --accent-green: #47745C;
+      --accent-green-dark: #5B8E72;
+      --accent-caramel: #85613B;
+      --accent-caramel-dark: #6F502F;
+      --caramel-text: #D9B58C;
+      --green-text: #9CC7AE;
+      --border-subtle: rgba(198, 216, 207, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      margin: 0;
+    }
+
+    .surface-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .card-panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sage-pill {
+      background-color: var(--bg-sage);
+      color: var(--text-primary);
+    }
+
+    .btn-forest {
+      background-color: var(--accent-green);
+      color: #F7F3EE;
+      transition: all 0.2s ease;
+    }
+    .btn-forest:hover {
+      background-color: var(--accent-green-dark);
+    }
+
+    .btn-caramel {
+      background-color: var(--accent-caramel);
+      color: #F7F3EE;
+      transition: all 0.2s ease;
+    }
+    .btn-caramel:hover {
+      background-color: var(--accent-caramel-dark);
+    }
+
+    .input-field {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 0 3px rgba(71, 116, 92, 0.2);
+    }
+
+    /* Slideable Call Pill Track */
+    .slide-track {
+      position: relative;
+      height: 64px;
+      border-radius: 9999px;
+      background: rgba(247, 243, 238, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(198, 216, 207, 0.65);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    html.dark .slide-track {
+      background: rgba(18, 29, 23, 0.92);
+      border-color: rgba(198, 216, 207, 0.3);
+    }
+
+    .slide-knob {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: #47745C;
+      color: #F7F3EE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+
+    .slide-knob.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(179, 136, 94, 0.75); }
+      70% { box-shadow: 0 0 0 22px rgba(179, 136, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(179, 136, 94, 0); }
+    }
+
+    .alarm-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    @keyframes screenFlash {
+      0%, 100% { border-color: #85613B; }
+      50% { border-color: #47745C; }
+    }
+
+    :focus-visible { outline: 3px solid var(--accent-caramel); outline-offset: 2px; }
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 80; max-width: 90vw; background: #1F3328; color: #F7F3EE; padding: 12px 18px; border-radius: 14px; font-size: 13px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .alarm-flash-border {
+      border: 6px solid #85613B;
+      animation: screenFlash 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 surface-panel shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-lg shadow" style="background-color:#47745C;color:#F7F3EE;">
+          +
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="brandTitle" class="text-xl font-extrabold tracking-tight" style="color:var(--text-primary);">MediCall</h1>
+          </div>
+          <p id="brandSubtitle" class="text-xs font-medium" style="color:var(--text-secondary);">Smart Medicine Reminder</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Language Switcher -->
+        <div class="flex items-center rounded-xl p-1 card-panel" role="group" aria-label="Language">
+          <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">English</button>
+          <button type="button" onclick="setLanguage('mr')" id="lang-mr" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">मराठी</button>
+          <button type="button" onclick="setLanguage('hi')" id="lang-hi" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">हिंदी</button>
+        </div>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="px-3 py-2 rounded-xl text-xs font-bold card-panel flex items-center gap-1.5 shadow-sm">
+          <span id="themeIcon">🌙</span>
+          <span id="themeText">Dark Mode</span>
+        </button>
+
+        <!-- Test Loud Alarm -->
+        <button type="button" onclick="triggerTestAlarm()" id="testAlarmBtn" class="hidden px-3 py-2 rounded-xl text-xs font-bold btn-caramel shadow-sm">
+          🔔 Test Alarm
+        </button>
+
+        <!-- Logout Button -->
+        <button type="button" onclick="logoutUser()" id="logoutBtn" class="hidden px-3 py-2 rounded-xl text-xs font-bold border border-red-400 text-red-600 dark:text-red-300 hover:bg-red-500/10 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- AUTHENTICATION VIEW (USER LOGIN / REGISTER / ADMIN LOGIN) -->
+  <main id="authSection" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-lg surface-panel rounded-3xl p-6 sm:p-8 shadow-xl">
+      <!-- Mode Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl card-panel mb-6">
+        <button type="button" onclick="switchAuthTab('login')" id="tab-login" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Login</button>
+        <button type="button" onclick="switchAuthTab('register')" id="tab-register" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Register</button>
+        <button type="button" onclick="switchAuthTab('admin')" id="tab-admin" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Admin</button>
+      </div>
+
+      <!-- USER LOGIN FORM -->
+      <form id="loginForm" onsubmit="handleUserLogin(event)" class="space-y-4">
+        <div>
+          <label id="lblLoginId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
+          <input type="text" id="loginIdentifier" required autocomplete="username" class="w-full px-4 py-3 rounded-xl input-field text-sm" placeholder="patient@medicall.app" />
+        </div>
+
+        <div>
+          <label id="lblLoginPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" class="w-full px-4 py-3 rounded-xl input-field text-sm" placeholder="••••••••" />
+        </div>
+
+        <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+          Sign In
+        </button>
+
+        <div class="flex items-center gap-3 text-xs" style="color:var(--text-secondary);"><span class="flex-1 border-t" style="border-color:var(--border-subtle);"></span>or<span class="flex-1 border-t" style="border-color:var(--border-subtle);"></span></div>
+        <button type="button" onclick="instantDemoUser()" id="btnDemoUser" class="w-full py-3 rounded-xl font-bold text-xs btn-caramel shadow-sm">
+          Instant Patient Demo Login
+        </button>
+      </form>
+
+      <!-- USER REGISTER FORM -->
+      <form id="registerForm" onsubmit="handleUserRegister(event)" class="hidden space-y-4">
+        <div>
+          <label id="lblRegName" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Full Name</label>
+          <input type="text" id="regName" required class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+        <div>
+          <label id="lblRegId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
+          <input type="text" id="regIdentifier" required class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+        <div>
+          <label id="lblRegPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
+          <input type="password" id="regPassword" required minlength="6" autocomplete="new-password" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+        <div>
+          <label id="lblRegCaregiver" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Caregiver Contact (Optional)</label>
+          <input type="text" id="regCaregiver" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+
+        <!-- Dosage Choice Option on Login Panel -->
+        <div>
+          <label id="lblRegDoseChoice" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Default Dosage Choice</label>
+          <div class="grid grid-cols-3 gap-2" id="loginDoseChoices">
+            <button type="button" onclick="selectLoginDose('1 Tablet')" data-dose="1 Tablet" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" onclick="selectLoginDose('2 Tablets')" data-dose="2 Tablets" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" onclick="selectLoginDose('5 ml')" data-dose="5 ml" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
+          </div>
+        </div>
+
+        <!-- Default Meal Instruction on Register -->
+        <div>
+          <label id="lblRegMealChoice" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Meal Instruction</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectLoginMeal('before')" id="regMealBefore" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" onclick="selectLoginMeal('after')" id="regMealAfter" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition"></button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+          Create Account
+        </button>
+      </form>
+
+      <!-- ADMIN LOGIN FORM -->
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl sage-pill text-xs font-semibold" id="adminHintBanner">
+          Admin access controls all user login data and the fixed system alarm tune.
+        </div>
+        <div>
+          <label id="lblAdminEmail" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Email</label>
+          <input type="email" id="adminEmail" required autocomplete="username" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+        <div>
+          <label id="lblAdminPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Password</label>
+          <input type="password" id="adminPassword" required autocomplete="current-password" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
+        </div>
+        <button type="submit" id="btnAdminSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+          Enter Admin Panel
+        </button>
+      </form>
+
+      <p id="authErrorMsg" role="alert" class="hidden mt-4 text-center text-xs font-bold text-red-600 dark:text-red-400"></p>
+    </div>
+  </main>
+
+  <!-- PATIENT DASHBOARD VIEW -->
+  <section id="patientDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Top User Summary & Add Medicine Bar -->
+    <div class="surface-panel rounded-3xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+      <div>
+        <span id="welcomeBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold sage-pill mb-1.5">Active Patient</span>
+        <h2 id="patientGreeting" class="text-2xl font-extrabold"></h2>
+        <p id="patientPrefsSummary" class="text-xs font-semibold mt-1" style="color:var(--text-secondary);"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <div class="px-3.5 py-2 rounded-2xl card-panel flex items-center gap-2 text-xs font-bold">
+          <span id="lblFixedTuneInfo">Fixed Alarm Tune:</span>
+          <span id="currentFixedTuneLabel" class="px-2 py-0.5 rounded-lg sage-pill"></span>
+        </div>
+
+        <button type="button" onclick="openMedicineModal()" id="btnAddMedicine" class="px-5 py-3 rounded-2xl font-bold text-sm btn-forest shadow-md flex items-center gap-2">
+          <span>+</span>
+          <span id="txtAddMedicine">Add Medicine</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Slide Control Instruction Banner -->
+    <div class="rounded-2xl px-4 py-3 sage-pill flex items-center justify-between text-xs font-bold">
+      <span id="slideHintText">Slide left for Schedule or slide right for Taken on any medicine card</span>
+      <span id="activeClockDisplay" class="font-mono text-sm"></span>
+    </div>
+
+    <!-- Medicine Cards Grid -->
+    <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- ADMIN CONTROL PANEL VIEW -->
+  <section id="adminDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <div class="surface-panel rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+      <div>
+        <span id="adminRoleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold btn-caramel mb-1.5">System Administrator</span>
+        <h2 id="adminPanelTitle" class="text-2xl font-extrabold">Admin Control Center</h2>
+        <p id="adminPanelSubtitle" class="text-xs font-medium mt-1" style="color:var(--text-secondary);">Manage all logged-in user records and configure the fixed alarm tune.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="exportAllUsersCSV()" id="btnExportCSV" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-forest shadow-sm">
+          Export User Data
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="surface-panel rounded-3xl p-6 space-y-4 lg:col-span-1 shadow-sm">
+        <div class="flex items-center justify-between">
+          <h3 id="adminTuneTitle" class="text-lg font-extrabold">Fixed Alarm Tune</h3>
+          <span id="adminOnlyTag" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-caramel">Admin Only</span>
+        </div>
+        <p id="adminTuneDesc" class="text-xs" style="color:var(--text-secondary);">
+          Only the administrator can change the fixed loud alarm tone used across all patient reminders.
+        </p>
+
+        <div class="space-y-2" id="adminTuneOptions"></div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="previewAdminTune()" id="btnPreviewTune" class="flex-1 py-2.5 rounded-xl text-xs font-bold btn-caramel">
+            Preview Tune
+          </button>
+          <button type="button" onclick="stopAlarmSound()" id="btnStopPreview" class="px-4 py-2.5 rounded-xl text-xs font-bold card-panel">
+            Stop
+          </button>
+        </div>
+
+        <div class="pt-3 border-t" style="border-color:var(--border-subtle);">
+          <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
+            <span id="lblForceLoud">Force Maximum Loud Alarm</span>
+            <input type="checkbox" id="adminForceLoudCheck" onchange="toggleForceLoud(this.checked)" class="w-4 h-4 accent-[#47745C]" />
+          </label>
+        </div>
+      </div>
+
+      <div class="surface-panel rounded-3xl p-6 lg:col-span-2 space-y-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="adminUsersTitle" class="text-lg font-extrabold">All User Login & Medicine Data</h3>
+          <span id="totalUsersBadge" class="px-3 py-1 rounded-full text-xs font-bold sage-pill"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b" style="border-color:var(--border-subtle);color:var(--text-secondary);">
+                <th id="thUser" class="py-3 px-2 font-bold">User</th>
+                <th id="thLoginPrefs" class="py-3 px-2 font-bold">Login Dose & Meal</th>
+                <th id="thMeds" class="py-3 px-2 font-bold">Medicines & Alarms</th>
+                <th id="thLastLogin" class="py-3 px-2 font-bold">Status / Login</th>
+                <th id="thActions" class="py-3 px-2 font-bold">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminUsersTableBody" class="divide-y" style="border-color:var(--border-subtle);"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT MEDICINE MODAL -->
+  <div id="medicineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-lg surface-panel rounded-3xl p-6 space-y-4 shadow-2xl my-8">
+      <div class="flex items-center justify-between">
+        <h3 id="modalTitle" class="text-xl font-extrabold">Add Medicine</h3>
+        <button type="button" onclick="closeMedicineModal()" aria-label="Close" class="w-9 h-9 rounded-full card-panel font-bold text-sm">✕</button>
+      </div>
+
+      <form id="medicineForm" onsubmit="saveMedicine(event)" class="space-y-4">
+        <input type="hidden" id="editMedId" />
+
+        <div>
+          <label id="lblMedPhoto" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Medicine Photo (Camera / Gallery)</label>
+          <div class="flex items-center gap-3">
+            <img id="medPhotoPreview" src="" alt="" class="w-20 h-24 rounded-2xl object-cover card-panel border" />
+            <div class="flex-1 space-y-2">
+              <input type="file" id="medPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="block w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#47745C] file:text-[#F7F3EE] cursor-pointer" />
+              <p id="photoHintText" class="text-[11px]" style="color:var(--text-secondary);">Capture medicine strip or bottle photo</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label id="lblMedName" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Medicine Name</label>
+          <input type="text" id="medNameInput" required class="w-full px-4 py-2.5 rounded-xl input-field text-sm" />
+        </div>
+
+        <div>
+          <label id="lblMedDose" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Dosage Choice</label>
+          <div class="grid grid-cols-4 gap-1.5 mb-2" id="medDosePresets">
+            <button type="button" onclick="setMedDose('1 Tablet')" data-dose="1 Tablet" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('2 Tablets')" data-dose="2 Tablets" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('1 Capsule')" data-dose="1 Capsule" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('5 ml')" data-dose="5 ml" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+          </div>
+          <input type="text" id="medDoseInput" required class="w-full px-4 py-2 rounded-xl input-field text-sm" />
+        </div>
+
+        <div>
+          <label id="lblMedMeal" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Meal Instruction</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="setMedMeal('before')" id="medMealBefore" class="py-2.5 rounded-xl text-xs font-bold border transition"></button>
+            <button type="button" onclick="setMedMeal('after')" id="medMealAfter" class="py-2.5 rounded-xl text-xs font-bold border transition"></button>
+          </div>
+        </div>
+
+        <div>
+          <label id="lblMedSchedules" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Schedule Types (Select Multiple)</label>
+          <div class="flex flex-wrap gap-2" id="scheduleCheckboxes"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label id="lblUserAlarmTime" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Daily Alarm Time</label>
+            <input type="time" id="medAlarmTimeInput" required class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm font-bold" />
+          </div>
+          <div>
+            <label id="lblCountdownMins" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Countdown Timer (Mins)</label>
+            <input type="number" id="medTimerMinsInput" min="0" max="1440" value="0" class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm font-bold" />
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeMedicineModal()" id="btnCancelMed" class="flex-1 py-3 rounded-xl text-xs font-bold card-panel">Cancel</button>
+          <button type="submit" id="btnSaveMed" class="flex-1 py-3 rounded-xl text-xs font-bold btn-forest shadow-md">Save Medicine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN INCOMING-CALL LOUD ALARM OVERLAY -->
+  <div id="alarmOverlay" role="alertdialog" aria-modal="true" aria-label="Medicine alarm" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md h-[86vh] max-h-[740px] rounded-[2.25rem] overflow-hidden shadow-2xl alarm-flash-border flex flex-col justify-between">
+      <img id="alarmMedPhoto" src="" alt="" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-black/90"></div>
+
+      <div class="relative z-10 pt-10 px-6 text-center text-[#F7F3EE] space-y-2">
+        <span id="alarmIncomingBadge" class="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest alarm-pulse" style="background-color:#85613B;color:#F7F3EE;">
+          Medicine Alarm
+        </span>
+        <h2 id="alarmMedName" class="text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow"></h2>
+        <p id="alarmMedMeta" class="text-sm font-bold text-[#C6D8CF]"></p>
+        <p id="alarmTuneNotice" class="text-xs font-semibold text-[#F7F3EE]/80"></p>
+      </div>
+
+      <div class="relative z-10 p-6 space-y-4">
+        <div class="slide-track" id="alarmSlideTrack">
+          <div class="absolute inset-0 flex items-center justify-between px-6 pointer-events-none text-xs font-extrabold">
+            <span id="alarmSlideLeftText" style="color:var(--caramel-text);">◀ Snooze</span>
+            <span id="alarmSlideRightText" style="color:var(--green-text);">Taken ▶</span>
+          </div>
+          <div class="slide-knob alarm-pulse" id="alarmSlideKnob" style="transform: translateX(-50%);">
+            🔔
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. STRICT SINGLE-LANGUAGE DICTIONARY (ENGLISH / MARATHI / HINDI)
+       ===================================================================== */
+    const I18N = {
+      en: {
+        brandTitle: "MediCall",
+        brandSubtitle: "Smart Medicine Reminder",
+        darkMode: "Dark Mode",
+        lightMode: "Light Mode",
+        testAlarm: "Test Alarm",
+        logout: "Logout",
+        tabLogin: "Login",
+        tabRegister: "Register",
+        tabAdmin: "Admin",
+        emailOrPhone: "Email or Phone",
+        password: "Password",
+        defaultDoseChoice: "Preferred Dosage Choice",
+        mealInstruction: "Meal Instruction",
+        beforeMeal: "Before Meal",
+        afterMeal: "After Meal",
+        signIn: "Sign In",
+        demoUserBtn: "Instant Patient Demo Login",
+        fullName: "Full Name",
+        caregiverContact: "Caregiver Contact (Optional)",
+        createAccount: "Create Account",
+        adminHint: "Admin controls all user login records and the fixed system alarm tune.",
+        adminEmail: "Admin Email",
+        adminPass: "Admin Password",
+        enterAdmin: "Enter Admin Panel",
+        invalidAuth: "Invalid credentials. Please check your details.",
+        activePatient: "Active Patient",
+        welcomeUser: "Welcome, {name}",
+        prefsSummary: "Default Dose: {dose} • {meal}",
+        fixedAlarmTune: "Fixed Alarm Tune:",
+        addMedicine: "Add Medicine",
+        slideHint: "Slide left for Schedule or slide right for Taken",
+        scheduleLabel: "Schedule",
+        takenLabel: "Taken",
+        takenDone: "Taken ✓",
+        pendingStatus: "Pending",
+        alarmAt: "Alarm",
+        timerLeft: "Timer",
+        ringNow: "Ring",
+        editBtn: "Edit",
+        deleteBtn: "Delete",
+        modalAddTitle: "Add Medicine",
+        modalEditTitle: "Edit Medicine",
+        medPhotoLabel: "Medicine Photo (Camera / Gallery)",
+        photoHint: "Capture medicine strip or bottle photo",
+        medNameLabel: "Medicine Name",
+        medNamePlaceholder: "e.g., Dolo 650 / Vitamin D3",
+        medDoseLabel: "Dosage Choice",
+        medSchedulesLabel: "Schedule Types (Select Multiple)",
+        dailyAlarmTime: "Alarm Time (User Set)",
+        countdownMins: "Countdown Timer (Minutes)",
+        cancel: "Cancel",
+        saveMedicine: "Save Medicine",
+        schedules: {
+          morning: "Morning",
+          afternoon: "Afternoon",
+          evening: "Evening",
+          night: "Night",
+          seasonal: "Seasonal"
+        },
+        doses: {
+          "1 Tablet": "1 Tablet",
+          "2 Tablets": "2 Tablets",
+          "1 Capsule": "1 Capsule",
+          "5 ml": "5 ml"
+        },
+        tunes: {
+          classic_siren: "Emergency Siren Pulse",
+          futuristic_chime: "Futuristic Harmonic Bell",
+          deep_horn: "High-Decibel Medical Horn"
+        },
+        alarmIncoming: "Incoming Medicine Reminder",
+        slideSnooze: "◀ Snooze 5m",
+        slideTaken: "Taken ▶",
+        adminRole: "System Administrator",
+        adminTitle: "Admin Control Center",
+        adminSubtitle: "View all user login records and manage the fixed alarm tune.",
+        exportData: "Export User Data",
+        adminTuneTitle: "Fixed Alarm Tune",
+        adminOnly: "Admin Only",
+        adminTuneDesc: "Only the administrator can change the fixed alarm tune for all users.",
+        previewTune: "Preview Tune",
+        stopTune: "Stop",
+        forceLoud: "Force Maximum Loud Alarm",
+        allUsersTitle: "All User Login & Medicine Records",
+        usersCount: "{count} Users",
+        thUser: "User Details",
+        thLoginPrefs: "Login Dose & Meal",
+        thMeds: "Medicines & User Alarms",
+        thLastLogin: "Last Login",
+        thActions: "Admin Actions",
+        resetStatus: "Reset Taken",
+        removeUser: "Remove",
+        noMedsYet: "No medicines added yet. Click Add Medicine to begin."
+      },
+      mr: {
+        brandTitle: "मेडीकॉल",
+        brandSubtitle: "स्मार्ट औषध रिमाइंडर प्रणाली",
+        darkMode: "डार्क मोड",
+        lightMode: "लाईट मोड",
+        testAlarm: "अलार्म तपासा",
+        logout: "बाहेर पडा",
+        tabLogin: "लॉगिन",
+        tabRegister: "नोंदणी",
+        tabAdmin: "ॲडमिन",
+        emailOrPhone: "ईमेल किंवा मोबाईल नंबर",
+        password: "पासवर्ड",
+        defaultDoseChoice: "डोस पर्याय निवडा",
+        mealInstruction: "जेवणाची सूचना",
+        beforeMeal: "जेवणापूर्वी",
+        afterMeal: "जेवणानंतर",
+        signIn: "लॉगिन करा",
+        demoUserBtn: "डेमो रुग्ण लॉगिन",
+        fullName: "पूर्ण नाव",
+        caregiverContact: "काळजीवाहू संपर्क (ऐच्छिक)",
+        createAccount: "खाते तयार करा",
+        adminHint: "सर्व युजर्सचा लॉगिन डेटा आणि फिक्स्ड अलार्म ट्यून बदलण्याचा अधिकार फक्त ॲडमिनकडे आहे.",
+        adminEmail: "ॲडमिन ईमेल",
+        adminPass: "ॲडमिन पासवर्ड",
+        enterAdmin: "ॲडमिन पॅनल उघडा",
+        invalidAuth: "चुकीची माहिती. कृपया पुन्हा तपासा.",
+        activePatient: "सक्रिय रुग्ण",
+        welcomeUser: "स्वागत आहे, {name}",
+        prefsSummary: "निवडलेला डोस: {dose} • {meal}",
+        fixedAlarmTune: "फिक्स्ड अलार्म ट्यून:",
+        addMedicine: "औषध जोडा",
+        slideHint: "शेड्यूलसाठी डावीकडे किंवा घेतलेसाठी उजवीकडे स्लाईड करा",
+        scheduleLabel: "शेड्यूल",
+        takenLabel: "घेतले",
+        takenDone: "घेतले ✓",
+        pendingStatus: "बाकी आहे",
+        alarmAt: "अलार्म",
+        timerLeft: "टायमर",
+        ringNow: "वाजवा",
+        editBtn: "बदला",
+        deleteBtn: "काढा",
+        modalAddTitle: "नवीन औषध जोडा",
+        modalEditTitle: "औषध माहिती बदला",
+        medPhotoLabel: "औषधाचा फोटो (कॅमेरा / गॅलरी)",
+        photoHint: "औषधाच्या पाकिटाचा किंवा बाटलीचा फोटो काढा",
+        medNameLabel: "औषधाचे नाव",
+        medNamePlaceholder: "उदा. डोलो ६५० / व्हिटॅमिन डी३",
+        medDoseLabel: "डोस पर्याय",
+        medSchedulesLabel: "शेड्यूल प्रकार (अनेक पर्याय निवडा)",
+        dailyAlarmTime: "अलार्म वेळ (युजर सेट)",
+        countdownMins: "काउंटडाउन टायमर (मिनिटे)",
+        cancel: "रद्द करा",
+        saveMedicine: "औषध जतन करा",
+        schedules: {
+          morning: "सकाळ",
+          afternoon: "दुपार",
+          evening: "संध्याकाळ",
+          night: "रात्र",
+          seasonal: "हंगामी"
+        },
+        doses: {
+          "1 Tablet": "१ गोळी",
+          "2 Tablets": "२ गोळ्या",
+          "1 Capsule": "१ कॅप्सूल",
+          "5 ml": "५ मिली"
+        },
+        tunes: {
+          classic_siren: "इमर्जन्सी सायरन अलार्म",
+          futuristic_chime: "फ्युचरिस्टिक बेल ट्यून",
+          deep_horn: "मोठा मेडिकल हॉर्न अलार्म"
+        },
+        alarmIncoming: "औषध घेण्याची वेळ झाली आहे",
+        slideSnooze: "◀ ५ मि. स्नूझ",
+        slideTaken: "घेतले ▶",
+        adminRole: "प्रणाली प्रशासक",
+        adminTitle: "ॲडमिन कंट्रोल पॅनल",
+        adminSubtitle: "सर्व लॉगिन युजर्सचा डेटा पहा आणि फिक्स्ड अलार्म ट्यून व्यवस्थापित करा.",
+        exportData: "युजर डेटा डाउनलोड करा",
+        adminTuneTitle: "फिक्स्ड अलार्म ट्यून",
+        adminOnly: "फक्त ॲडमिनसाठी",
+        adminTuneDesc: "सर्व युजर्ससाठी फिक्स्ड अलार्म ट्यून बदलण्याचा अधिकार फक्त ॲडमिनकडे आहे.",
+        previewTune: "ट्यून ऐका",
+        stopTune: "थांबवा",
+        forceLoud: "नेहमी मोठा आवाज (लाऊड अलार्म)",
+        allUsersTitle: "सर्व लॉगिन युजर्स आणि औषधांचा डेटा",
+        usersCount: "{count} युजर्स",
+        thUser: "युजर माहिती",
+        thLoginPrefs: "लॉगिन डोस आणि सूचना",
+        thMeds: "औषधे आणि अलार्म वेळ",
+        thLastLogin: "शेवटचे लॉगिन",
+        thActions: "ॲडमिन कृती",
+        resetStatus: "स्थिती रीसेट",
+        removeUser: "काढा",
+        noMedsYet: "अद्याप कोणतेही औषध जोडलेले नाही. नवीन औषध जोडण्यासाठी बटण दाबा."
+      },
+      hi: {
+        brandTitle: "मेडीकॉल",
+        brandSubtitle: "स्मार्ट दवा रिमाइंडर सिस्टम",
+        darkMode: "डार्क मोड",
+        lightMode: "लाइट मोड",
+        testAlarm: "अलार्म जांचें",
+        logout: "लॉगआउट",
+        tabLogin: "लॉगिन",
+        tabRegister: "रजिस्टर",
+        tabAdmin: "एडमिन",
+        emailOrPhone: "ईमेल या मोबाइल नंबर",
+        password: "पासवर्ड",
+        defaultDoseChoice: "खुराक विकल्प चुनें",
+        mealInstruction: "भोजन निर्देश",
+        beforeMeal: "भोजन से पहले",
+        afterMeal: "भोजन के बाद",
+        signIn: "लॉगिन करें",
+        demoUserBtn: "डेमो मरीज लॉगिन",
+        fullName: "पूरा नाम",
+        caregiverContact: "देखभालकर्ता संपर्क (वैकल्पिक)",
+        createAccount: "खाता बनाएं",
+        adminHint: "सभी यूजर लॉगिन डेटा और फिक्स्ड अलार्म ट्यून बदलने का अधिकार केवल एडमिन के पास है।",
+        adminEmail: "एडमिन ईमेल",
+        adminPass: "एडमिन पासवर्ड",
+        enterAdmin: "एडमिन पैनल खोलें",
+        invalidAuth: "गलत विवरण। कृपया पुनः जांचें।",
+        activePatient: "सक्रिय मरीज",
+        welcomeUser: "स्वागत है, {name}",
+        prefsSummary: "चुनी गई खुराक: {dose} • {meal}",
+        fixedAlarmTune: "फिक्स्ड अलार्म ट्यून:",
+        addMedicine: "दवा जोड़ें",
+        slideHint: "शेड्यूल के लिए बाएं या लिया गया के लिए दाएं स्लाइड करें",
+        scheduleLabel: "शेड्यूल",
+        takenLabel: "लिया गया",
+        takenDone: "लिया गया ✓",
+        pendingStatus: "बाकी है",
+        alarmAt: "अलार्म",
+        timerLeft: "टाइमर",
+        ringNow: "बजाएं",
+        editBtn: "बदलें",
+        deleteBtn: "हटाएं",
+        modalAddTitle: "नई दवा जोड़ें",
+        modalEditTitle: "दवा विवरण बदलें",
+        medPhotoLabel: "दवा की फोटो (कैमरा / गैलरी)",
+        photoHint: "दवा के पत्ते या बोतल की फोटो लें",
+        medNameLabel: "दवा का नाम",
+        medNamePlaceholder: "जैसे डोलो 650 / विटामिन D3",
+        medDoseLabel: "खुराक विकल्प",
+        medSchedulesLabel: "शेड्यूल प्रकार (एक से अधिक चुनें)",
+        dailyAlarmTime: "अलार्म समय (यूजर सेट)",
+        countdownMins: "काउंटडाउन टाइमर (मिनट)",
+        cancel: "रद्द करें",
+        saveMedicine: "दवा सहेजें",
+        schedules: {
+          morning: "सुबह",
+          afternoon: "दोपहर",
+          evening: "शाम",
+          night: "रात",
+          seasonal: "मौसमी"
+        },
+        doses: {
+          "1 Tablet": "1 गोली",
+          "2 Tablets": "2 गोलियां",
+          "1 Capsule": "1 कैप्सूल",
+          "5 ml": "5 मिली"
+        },
+        tunes: {
+          classic_siren: "इमरजेंसी सायरन अलार्म",
+          futuristic_chime: "फ्यूचरिस्टिक बेल ट्यून",
+          deep_horn: "तेज मेडिकल हॉर्न अलार्म"
+        },
+        alarmIncoming: "दवा लेने का समय हो गया है",
+        slideSnooze: "◀ 5 मि. स्नूज़",
+        slideTaken: "लिया गया ▶",
+        adminRole: "सिस्टम एडमिनिस्ट्रेटर",
+        adminTitle: "एडमिन कंट्रोल पैनल",
+        adminSubtitle: "सभी लॉगिन यूजर्स का डेटा देखें और फिक्स्ड अलार्म ट्यून प्रबंधित करें।",
+        exportData: "यूजर डेटा डाउनलोड करें",
+        adminTuneTitle: "फिक्स्ड अलार्म ट्यून",
+        adminOnly: "केवल एडमिन",
+        adminTuneDesc: "सभी यूजर्स के लिए फिक्स्ड अलार्म ट्यून बदलने का अधिकार केवल एडमिन के पास है।",
+        previewTune: "ट्यून सुनें",
+        stopTune: "रोकें",
+        forceLoud: "हमेशा तेज आवाज (लाउड अलार्म)",
+        allUsersTitle: "सभी लॉगिन यूजर्स और दवा रिकॉर्ड",
+        usersCount: "{count} यूजर्स",
+        thUser: "यूजर विवरण",
+        thLoginPrefs: "लॉगिन खुराक और निर्देश",
+        thMeds: "दवाएं और अलार्म समय",
+        thLastLogin: "अंतिम लॉगिन",
+        thActions: "एडमिन कार्रवाई",
+        resetStatus: "स्थिति रीसेट",
+        removeUser: "हटाएं",
+        noMedsYet: "अभी तक कोई दवा नहीं जोड़ी गई है। दवा जोड़ने के लिए बटन दबाएं।"
+      }
+    };
+
+    /* =====================================================================
+       2. CLIENT SESSION + BACKEND REST API INTEGRATION
+       ===================================================================== */
+    function createMedicineSVG(title, accentHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="650" viewBox="0 0 500 650">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1F3328"/>
+            <stop offset="55%" stop-color="${accentHex}"/>
+            <stop offset="100%" stop-color="#85613B"/>
+          </linearGradient>
+        </defs>
+        <rect width="500" height="650" fill="url(#g)"/>
+        <circle cx="250" cy="270" r="115" fill="rgba(247,243,238,0.14)" stroke="rgba(247,243,238,0.4)" stroke-width="3"/>
+        <rect x="195" y="235" width="110" height="52" rx="26" transform="rotate(-25 250 261)" fill="#F7F3EE"/>
+        <rect x="248" y="235" width="57" height="52" rx="26" transform="rotate(-25 250 261)" fill="#C6D8CF"/>
+        <text x="250" y="445" font-family="sans-serif" font-size="26" font-weight="bold" fill="#F7F3EE" text-anchor="middle">${title}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const isTaken = (m) => !!m.taken && m.takenDate === todayStr();
+    function showToast(msg) { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3500); }
+    window.addEventListener("unhandledrejection", (e) => { if (e.reason && e.reason.message) showToast(e.reason.message); });
+
+    const SESSION_KEY = "medicall_session_v4";
+    let sessionState = loadSession();
+    let adminConfig = { fixedTune: "classic_siren", forceLoud: true };
+    let currentUserData = null;
+    let adminUsersList = [];
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { lang: "en", theme: "light", auth: null };
+    }
+
+    function saveSession() {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionState));
+    }
+
+    async function apiRequest(url, options = {}) {
+      const token = sessionState.auth && sessionState.auth.token;
+      const res = await fetch(url, {
+        ...options,
+        headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401 && token) { logoutUser(); throw new Error(data.error || "Session expired"); }
+      if (!res.ok) throw new Error(data.error || "API Error");
+      return data;
+    }
+
+    /* =====================================================================
+       3. LANGUAGE & THEME APPLICATION
+       ===================================================================== */
+    let selectedLoginDose = "1 Tablet";
+    let selectedLoginMeal = "after";
+    let selectedMedMeal = "after";
+    let selectedMedSchedules = ["morning"];
+    let uploadedPhotoDataUrl = "";
+    let activeAlarmMed = null;
+
+    function t(key) {
+      return I18N[sessionState.lang][key] || key;
+    }
+
+    function setLanguage(lang) {
+      sessionState.lang = lang;
+      saveSession();
+      applyLanguage();
+      renderCurrentView();
+    }
+
+    function toggleTheme() {
+      sessionState.theme = sessionState.theme === "light" ? "dark" : "light";
+      saveSession();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      const isDark = sessionState.theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("themeText").textContent = isDark ? t("lightMode") : t("darkMode");
+    }
+
+    function applyLanguage() {
+      const dict = I18N[sessionState.lang];
+
+      ["en", "mr", "hi"].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (code === sessionState.lang) {
+          btn.style.backgroundColor = "#47745C";
+          btn.style.color = "#F7F3EE";
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "var(--text-primary)";
+        }
+      });
+
+      document.getElementById("brandTitle").textContent = dict.brandTitle;
+      document.getElementById("brandSubtitle").textContent = dict.brandSubtitle;
+      document.getElementById("themeText").textContent = sessionState.theme === "dark" ? dict.lightMode : dict.darkMode;
+      document.getElementById("testAlarmBtn").textContent = "🔔 " + dict.testAlarm;
+      document.getElementById("logoutBtn").textContent = dict.logout;
+      document.documentElement.lang = sessionState.lang;
+
+      document.getElementById("tab-login").textContent = dict.tabLogin;
+      document.getElementById("tab-register").textContent = dict.tabRegister;
+      document.getElementById("tab-admin").textContent = dict.tabAdmin;
+
+      document.getElementById("lblLoginId").textContent = dict.emailOrPhone;
+      document.getElementById("lblLoginPass").textContent = dict.password;
+      document.getElementById("lblRegDoseChoice").textContent = dict.defaultDoseChoice;
+      document.getElementById("lblLoginMealChoice").textContent = dict.mealInstruction;
+      document.getElementById("loginMealBefore").textContent = dict.beforeMeal;
+      document.getElementById("loginMealAfter").textContent = dict.afterMeal;
+      document.getElementById("btnLoginSubmit").textContent = dict.signIn;
+      document.getElementById("btnDemoUser").textContent = dict.demoUserBtn;
+
+      document.querySelectorAll(".login-dose-btn").forEach(btn => {
+        const rawDose = btn.getAttribute("data-dose");
+        btn.textContent = dict.doses[rawDose] || rawDose;
+      });
+      updateLoginChoiceStyles();
+
+      document.getElementById("lblRegName").textContent = dict.fullName;
+      document.getElementById("lblRegId").textContent = dict.emailOrPhone;
+      document.getElementById("lblRegPass").textContent = dict.password;
+      document.getElementById("lblRegCaregiver").textContent = dict.caregiverContact;
+      document.getElementById("lblRegMealChoice").textContent = dict.mealInstruction;
+      document.getElementById("regMealBefore").textContent = dict.beforeMeal;
+      document.getElementById("regMealAfter").textContent = dict.afterMeal;
+      document.getElementById("btnRegSubmit").textContent = dict.createAccount;
+
+      document.getElementById("adminHintBanner").textContent = dict.adminHint;
+      document.getElementById("lblAdminEmail").textContent = dict.adminEmail;
+      document.getElementById("lblAdminPass").textContent = dict.adminPass;
+      document.getElementById("btnAdminSubmit").textContent = dict.enterAdmin;
+
+      document.getElementById("welcomeBadge").textContent = dict.activePatient;
+      document.getElementById("lblFixedTuneInfo").textContent = dict.fixedAlarmTune;
+      document.getElementById("currentFixedTuneLabel").textContent = dict.tunes[adminConfig.fixedTune];
+      document.getElementById("txtAddMedicine").textContent = dict.addMedicine;
+      document.getElementById("slideHintText").textContent = dict.slideHint;
+
+      document.getElementById("lblMedPhoto").textContent = dict.medPhotoLabel;
+      document.getElementById("photoHintText").textContent = dict.photoHint;
+      document.getElementById("lblMedName").textContent = dict.medNameLabel;
+      document.getElementById("medNameInput").placeholder = dict.medNamePlaceholder;
+      document.getElementById("lblMedDose").textContent = dict.medDoseLabel;
+      document.getElementById("lblMedMeal").textContent = dict.mealInstruction;
+      document.getElementById("medMealBefore").textContent = dict.beforeMeal;
+      document.getElementById("medMealAfter").textContent = dict.afterMeal;
+      document.getElementById("lblMedSchedules").textContent = dict.medSchedulesLabel;
+      document.getElementById("lblUserAlarmTime").textContent = dict.dailyAlarmTime;
+      document.getElementById("lblCountdownMins").textContent = dict.countdownMins;
+      document.getElementById("btnCancelMed").textContent = dict.cancel;
+      document.getElementById("btnSaveMed").textContent = dict.saveMedicine;
+
+      document.querySelectorAll(".med-dose-chip").forEach(btn => {
+        const d = btn.getAttribute("data-dose");
+        btn.textContent = dict.doses[d] || d;
+      });
+
+      document.getElementById("alarmIncomingBadge").textContent = dict.alarmIncoming;
+      document.getElementById("alarmSlideLeftText").textContent = dict.slideSnooze;
+      document.getElementById("alarmSlideRightText").textContent = dict.slideTaken;
+
+      document.getElementById("adminRoleBadge").textContent = dict.adminRole;
+      document.getElementById("adminPanelTitle").textContent = dict.adminTitle;
+      document.getElementById("adminPanelSubtitle").textContent = dict.adminSubtitle;
+      document.getElementById("btnExportCSV").textContent = dict.exportData;
+      document.getElementById("adminTuneTitle").textContent = dict.adminTuneTitle;
+      document.getElementById("adminOnlyTag").textContent = dict.adminOnly;
+      document.getElementById("adminTuneDesc").textContent = dict.adminTuneDesc;
+      document.getElementById("btnPreviewTune").textContent = dict.previewTune;
+      document.getElementById("btnStopPreview").textContent = dict.stopTune;
+      document.getElementById("lblForceLoud").textContent = dict.forceLoud;
+      document.getElementById("adminUsersTitle").textContent = dict.allUsersTitle;
+      document.getElementById("thUser").textContent = dict.thUser;
+      document.getElementById("thLoginPrefs").textContent = dict.thLoginPrefs;
+      document.getElementById("thMeds").textContent = dict.thMeds;
+      document.getElementById("thLastLogin").textContent = dict.thLastLogin;
+      document.getElementById("thActions").textContent = dict.thActions;
+    }
+
+    /* =====================================================================
+       4. AUTHENTICATION & LOGIN PREFERENCE CHOICES (VIA BACKEND API)
+       ===================================================================== */
+    let activeAuthTab = "login";
+
+    function switchAuthTab(tab) {
+      activeAuthTab = tab;
+      document.getElementById("authErrorMsg").classList.add("hidden");
+
+      ["login", "register", "admin"].forEach(name => {
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tab) {
+          btn.style.backgroundColor = "#47745C";
+          btn.style.color = "#F7F3EE";
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "var(--text-primary)";
+        }
+      });
+
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      document.getElementById("adminLoginForm").classList.toggle("hidden", tab !== "admin");
+    }
+
+    function selectLoginDose(dose) {
+      selectedLoginDose = dose;
+      updateLoginChoiceStyles();
+    }
+
+    function selectLoginMeal(meal) {
+      selectedLoginMeal = meal;
+      updateLoginChoiceStyles();
+    }
+
+    function updateLoginChoiceStyles() {
+      document.querySelectorAll(".login-dose-btn").forEach(btn => {
+        const active = btn.getAttribute("data-dose") === selectedLoginDose;
+        btn.style.backgroundColor = active ? "#47745C" : "var(--bg-main)";
+        btn.style.color = active ? "#F7F3EE" : "var(--text-primary)";
+        btn.style.borderColor = active ? "#47745C" : "var(--border-subtle)";
+      });
+
+      [
+        ["loginMealBefore", "before"],
+        ["loginMealAfter", "after"],
+        ["regMealBefore", "before"],
+        ["regMealAfter", "after"]
+      ].forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const active = selectedLoginMeal === val;
+        el.style.backgroundColor = active ? "#85613B" : "var(--bg-main)";
+        el.style.color = active ? "#F7F3EE" : "var(--text-primary)";
+        el.style.borderColor = active ? "#85613B" : "var(--border-subtle)";
+      });
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            identifier: document.getElementById("loginIdentifier").value,
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function instantDemoUser() {
+      try {
+        const res = await apiRequest("/api/auth/demo", {
+          method: "POST",
+          body: "{}"
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleUserRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("regName").value,
+            identifier: document.getElementById("regIdentifier").value,
+            password: document.getElementById("regPassword").value,
+            caregiver: document.getElementById("regCaregiver").value,
+            preferredDose: selectedLoginDose,
+            mealInstruction: selectedLoginMeal
+          })
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = err.message || t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/admin", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("adminEmail").value,
+            password: document.getElementById("adminPassword").value
+          })
+        });
+        adminConfig = res.adminConfig;
+        adminUsersList = res.users;
+        sessionState.auth = { role: "admin", id: "admin", token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function logoutUser() {
+      stopAlarmSound();
+      sessionState.auth = null;
+      currentUserData = null;
+      saveSession();
+      renderCurrentView();
+    }
+
+    /* =====================================================================
+       5. VIEW RENDERING (PATIENT DASHBOARD & ADMIN PANEL)
+       ===================================================================== */
+    function renderCurrentView() {
+      const authSec = document.getElementById("authSection");
+      const patientSec = document.getElementById("patientDashboard");
+      const adminSec = document.getElementById("adminDashboard");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const testBtn = document.getElementById("testAlarmBtn");
+
+      if (!sessionState.auth) {
+        authSec.classList.remove("hidden");
+        patientSec.classList.add("hidden");
+        adminSec.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        testBtn.classList.add("hidden");
+        switchAuthTab(activeAuthTab);
+        return;
+      }
+
+      authSec.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      testBtn.classList.remove("hidden");
+
+      if (sessionState.auth.role === "admin") {
+        patientSec.classList.add("hidden");
+        adminSec.classList.remove("hidden");
+        renderAdminDashboard();
+      } else {
+        adminSec.classList.add("hidden");
+        patientSec.classList.remove("hidden");
+        renderPatientDashboard();
+      }
+    }
+
+    function renderPatientDashboard() {
+      const user = currentUserData;
+      if (!user) return;
+
+      const dict = I18N[sessionState.lang];
+      const localizedDose = dict.doses[user.preferredDose] || user.preferredDose;
+      const localizedMeal = user.mealInstruction === "before" ? dict.beforeMeal : dict.afterMeal;
+
+      document.getElementById("patientGreeting").textContent = dict.welcomeUser.replace("{name}", user.name);
+      document.getElementById("patientPrefsSummary").textContent = dict.prefsSummary
+        .replace("{dose}", localizedDose)
+        .replace("{meal}", localizedMeal);
+      document.getElementById("currentFixedTuneLabel").textContent = dict.tunes[adminConfig.fixedTune];
+
+      const grid = document.getElementById("medicineGrid");
+      grid.innerHTML = "";
+
+      if (!user.medicines || user.medicines.length === 0) {
+        grid.innerHTML = `<div class="col-span-full surface-panel rounded-3xl p-10 text-center text-sm font-bold" style="color:var(--text-secondary);">${dict.noMedsYet}</div>`;
+        return;
+      }
+
+      user.medicines.forEach(med => {
+        const schedules = med.schedules && med.schedules.length ? med.schedules : ["morning"];
+        const activeKey = schedules[med.activeScheduleIdx % schedules.length];
+        const localizedSchedules = schedules.map(s => dict.schedules[s] || s).join(" • ");
+        const localizedActiveSched = dict.schedules[activeKey] || activeKey;
+        const localizedMedDose = dict.doses[med.dose] || med.dose;
+        const localizedMedMeal = med.meal === "before" ? dict.beforeMeal : dict.afterMeal;
+
+        let timerBadge = "";
+        if (med.timerEnd && med.timerEnd > Date.now()) {
+          const secs = Math.max(0, Math.ceil((med.timerEnd - Date.now()) / 1000));
+          const mins = Math.floor(secs / 60);
+          const rem = secs % 60;
+          timerBadge = `<span data-timer="${med.id}" class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color:#85613B;color:#F7F3EE;">⏱ ${dict.timerLeft}: ${mins}:${String(rem).padStart(2, "0")}</span>`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "relative h-[510px] rounded-[2rem] overflow-hidden shadow-xl flex flex-col justify-between border transition-transform duration-200";
+        card.style.borderColor = "var(--border-subtle)";
+
+        card.innerHTML = `
+          <img src="${esc(med.photo)}" alt="${esc(med.name)}" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/25 to-black/90"></div>
+
+          <div class="relative z-10 p-5 text-[#F7F3EE]">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold" style="background-color:${isTaken(med) ? "#47745C" : "#85613B"};color:#F7F3EE;">
+                ${isTaken(med) ? dict.takenDone : dict.pendingStatus}
+              </span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="triggerMedicineAlarm('${esc(med.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
+                  🔔 ${dict.ringNow}
+                </button>
+                <button type="button" onclick="openMedicineModal('${esc(med.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
+                  ${dict.editBtn}
+                </button>
+                <button type="button" aria-label="Delete ${esc(med.name)}" onclick="deleteMedicine('${esc(med.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-500/70 hover:bg-red-500">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <div class="text-center mt-2">
+              <h3 class="text-2xl font-extrabold tracking-tight drop-shadow">${esc(med.name)}</h3>
+              <p class="text-xs font-bold text-[#C6D8CF] mt-1">${esc(localizedMedDose)} • ${localizedMedMeal}</p>
+              <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/45 backdrop-blur border border-white/20">
+                  ⏰ ${dict.alarmAt}: ${med.alarmTime}
+                </span>
+                ${timerBadge}
+              </div>
+              <p class="text-[11px] font-semibold text-[#F7F3EE]/85 mt-1.5">${esc(localizedSchedules)}</p>
+            </div>
+          </div>
+
+          <div class="relative z-10 p-5">
+            <div class="slide-track" id="track-${med.id}">
+              <div class="absolute inset-0 flex items-center justify-between px-5 pointer-events-none text-xs font-extrabold">
+                <span style="color:var(--caramel-text);">◀ ${dict.scheduleLabel}: ${localizedActiveSched}</span>
+                <span style="color:var(--green-text);">${isTaken(med) ? dict.takenDone : dict.takenLabel} ▶</span>
+              </div>
+              <div class="slide-knob" id="knob-${med.id}" style="transform: translateX(-50%); background-color:${isTaken(med) ? "#47745C" : "#85613B"};">
+                💊
+              </div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+        attachSlideGesture(
+          document.getElementById(`track-${med.id}`),
+          document.getElementById(`knob-${med.id}`),
+          () => cycleMedicineSchedule(med.id),
+          () => toggleMedicineTaken(med.id)
+        );
+      });
+    }
+
+    /* =====================================================================
+       6. SLIDEABLE GESTURE HANDLER (LEFT = SCHEDULE, RIGHT = TAKEN)
+       ===================================================================== */
+    function attachSlideGesture(trackEl, knobEl, onSlideLeft, onSlideRight) {
+      if (!trackEl || !knobEl) return;
+      let dragging = false;
+      let startX = 0;
+      let currentOffset = 0;
+
+      const getMaxOffset = () => (trackEl.clientWidth / 2) - 34;
+
+      const onStart = (clientX) => {
+        dragging = true;
+        startX = clientX;
+        knobEl.classList.add("dragging");
+      };
+
+      const onMove = (clientX) => {
+        if (!dragging) return;
+        const max = getMaxOffset();
+        const delta = clientX - startX;
+        currentOffset = Math.max(-max, Math.min(max, delta));
+        knobEl.style.transform = `translateX(calc(-50% + ${currentOffset}px))`;
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        knobEl.classList.remove("dragging");
+        const max = getMaxOffset();
+        const threshold = max * 0.55;
+
+        knobEl.style.transform = "translateX(-50%)";
+
+        if (currentOffset <= -threshold) {
+          onSlideLeft();
+        } else if (currentOffset >= threshold) {
+          onSlideRight();
+        }
+        currentOffset = 0;
+      };
+
+      knobEl.tabIndex = 0;
+      knobEl.setAttribute("role", "button");
+      knobEl.setAttribute("aria-label", "Arrow Left / Arrow Right to trigger the left or right action");
+      knobEl.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); onSlideLeft(); }
+        else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); onSlideRight(); }
+      });
+      knobEl.addEventListener("pointerdown", (e) => {
+        knobEl.setPointerCapture(e.pointerId);
+        onStart(e.clientX);
+      });
+      knobEl.addEventListener("pointermove", (e) => onMove(e.clientX));
+      knobEl.addEventListener("pointerup", onEnd);
+      knobEl.addEventListener("pointercancel", onEnd);
+    }
+
+    async function cycleMedicineSchedule(medId) {
+      if (!currentUserData) return;
+      const med = currentUserData.medicines.find(m => m.id === medId);
+      if (!med) return;
+      const len = (med.schedules && med.schedules.length) || 1;
+      const nextIdx = ((med.activeScheduleIdx || 0) + 1) % len;
+      const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
+        method: "PUT",
+        body: JSON.stringify({ activeScheduleIdx: nextIdx })
+      });
+      currentUserData.medicines = res.medicines;
+      renderPatientDashboard();
+    }
+
+    async function toggleMedicineTaken(medId, forceTrue = false) {
+      if (!currentUserData) return;
+      const med = currentUserData.medicines.find(m => m.id === medId);
+      if (!med) return;
+      const nextTaken = forceTrue ? true : !isTaken(med);
+      const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
+        method: "PUT",
+        body: JSON.stringify({ taken: nextTaken, takenDate: nextTaken ? todayStr() : null, timerEnd: nextTaken ? null : med.timerEnd })
+      });
+      currentUserData.medicines = res.medicines;
+      renderPatientDashboard();
+    }
+
+    /* =====================================================================
+       7. ADD / EDIT MEDICINE MODAL (SYNCED WITH BACKEND API)
+       ===================================================================== */
+    function openMedicineModal(medId = null) {
+      if (!currentUserData) return;
+      const dict = I18N[sessionState.lang];
+      const modal = document.getElementById("medicineModal");
+      const form = document.getElementById("medicineForm");
+      form.reset();
+
+      if (medId) {
+        const med = currentUserData.medicines.find(m => m.id === medId);
+        document.getElementById("modalTitle").textContent = dict.modalEditTitle;
+        document.getElementById("editMedId").value = med.id;
+        document.getElementById("medNameInput").value = med.name;
+        document.getElementById("medDoseInput").value = med.dose;
+        document.getElementById("medAlarmTimeInput").value = med.alarmTime;
+        document.getElementById("medTimerMinsInput").value = 0;
+        selectedMedMeal = med.meal || "after";
+        selectedMedSchedules = [...(med.schedules || ["morning"])];
+        uploadedPhotoDataUrl = med.photo;
+        document.getElementById("medPhotoPreview").src = uploadedPhotoDataUrl;
+      } else {
+        document.getElementById("modalTitle").textContent = dict.modalAddTitle;
+        document.getElementById("editMedId").value = "";
+        document.getElementById("medDoseInput").value = currentUserData.preferredDose || "1 Tablet";
+        document.getElementById("medAlarmTimeInput").value = "09:00";
+        document.getElementById("medTimerMinsInput").value = 0;
+        selectedMedMeal = currentUserData.mealInstruction || "after";
+        selectedMedSchedules = ["morning"];
+        uploadedPhotoDataUrl = createMedicineSVG("MEDICINE", "#47745C");
+        document.getElementById("medPhotoPreview").src = uploadedPhotoDataUrl;
+      }
+
+      renderModalChoices();
+      modal.classList.remove("hidden");
+    }
+
+    function closeMedicineModal() {
+      document.getElementById("medicineModal").classList.add("hidden");
+    }
+
+    function setMedDose(dose) {
+      document.getElementById("medDoseInput").value = dose;
+      renderModalChoices();
+    }
+
+    function setMedMeal(meal) {
+      selectedMedMeal = meal;
+      renderModalChoices();
+    }
+
+    function toggleMedScheduleOption(key) {
+      if (selectedMedSchedules.includes(key)) {
+        if (selectedMedSchedules.length > 1) {
+          selectedMedSchedules = selectedMedSchedules.filter(k => k !== key);
+        }
+      } else {
+        selectedMedSchedules.push(key);
+      }
+      renderModalChoices();
+    }
+
+    function renderModalChoices() {
+      const dict = I18N[sessionState.lang];
+      const currentDose = document.getElementById("medDoseInput").value;
+
+      document.querySelectorAll(".med-dose-chip").forEach(btn => {
+        const active = btn.getAttribute("data-dose") === currentDose;
+        btn.style.backgroundColor = active ? "#47745C" : "var(--bg-main)";
+        btn.style.color = active ? "#F7F3EE" : "var(--text-primary)";
+        btn.style.borderColor = active ? "#47745C" : "var(--border-subtle)";
+      });
+
+      const bBefore = document.getElementById("medMealBefore");
+      const bAfter = document.getElementById("medMealAfter");
+      bBefore.style.backgroundColor = selectedMedMeal === "before" ? "#85613B" : "var(--bg-main)";
+      bBefore.style.color = selectedMedMeal === "before" ? "#F7F3EE" : "var(--text-primary)";
+      bBefore.style.borderColor = selectedMedMeal === "before" ? "#85613B" : "var(--border-subtle)";
+
+      bAfter.style.backgroundColor = selectedMedMeal === "after" ? "#85613B" : "var(--bg-main)";
+      bAfter.style.color = selectedMedMeal === "after" ? "#F7F3EE" : "var(--text-primary)";
+      bAfter.style.borderColor = selectedMedMeal === "after" ? "#85613B" : "var(--border-subtle)";
+
+      const container = document.getElementById("scheduleCheckboxes");
+      container.innerHTML = "";
+      ["morning", "afternoon", "evening", "night", "seasonal"].forEach(key => {
+        const active = selectedMedSchedules.includes(key);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = (active ? "✓ " : "") + dict.schedules[key];
+        chip.className = "px-3.5 py-2 rounded-xl text-xs font-bold border transition";
+        chip.style.backgroundColor = active ? "#47745C" : "var(--bg-main)";
+        chip.style.color = active ? "#F7F3EE" : "var(--text-primary)";
+        chip.style.borderColor = active ? "#47745C" : "var(--border-subtle)";
+        chip.onclick = () => toggleMedScheduleOption(key);
+        container.appendChild(chip);
+      });
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      const src = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, 640 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        uploadedPhotoDataUrl = c.toDataURL("image/jpeg", 0.8);
+        document.getElementById("medPhotoPreview").src = uploadedPhotoDataUrl;
+        URL.revokeObjectURL(src);
+      };
+      img.onerror = () => showToast("Could not read that image");
+      img.src = src;
+    }
+
+    async function saveMedicine(e) {
+      e.preventDefault();
+      if (!currentUserData) return;
+
+      const editId = document.getElementById("editMedId").value;
+      const name = document.getElementById("medNameInput").value.trim();
+      const dose = document.getElementById("medDoseInput").value.trim();
+      const alarmTime = document.getElementById("medAlarmTimeInput").value;
+      const mins = parseInt(document.getElementById("medTimerMinsInput").value || "0", 10);
+      const timerEnd = mins > 0 ? Date.now() + mins * 60 * 1000 : null;
+
+      const payload = {
+        name,
+        dose,
+        meal: selectedMedMeal,
+        schedules: [...selectedMedSchedules],
+        alarmTime,
+        photo: uploadedPhotoDataUrl || createMedicineSVG(name.toUpperCase(), "#47745C")
+      };
+      if (mins > 0) payload.timerEnd = timerEnd;
+
+      if (editId) {
+        const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${editId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        });
+        currentUserData.medicines = res.medicines;
+      } else {
+        payload.timerEnd = timerEnd;
+        const res = await apiRequest(`/api/users/${currentUserData.id}/medicines`, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        currentUserData.medicines = res.medicines;
+      }
+
+      closeMedicineModal();
+      renderPatientDashboard();
+    }
+
+    async function deleteMedicine(medId) {
+      if (!currentUserData || !confirm("Delete this medicine?")) return;
+      const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
+        method: "DELETE"
+      });
+      currentUserData.medicines = res.medicines;
+      renderPatientDashboard();
+    }
+
+    /* =====================================================================
+       8. ADMIN PANEL (ALL USER LOGIN DATA + FIXED ALARM TUNE AUTHORITY)
+       ===================================================================== */
+    function renderAdminDashboard() {
+      const dict = I18N[sessionState.lang];
+
+      const tuneList = document.getElementById("adminTuneOptions");
+      tuneList.innerHTML = "";
+      ["classic_siren", "futuristic_chime", "deep_horn"].forEach(tuneKey => {
+        const active = adminConfig.fixedTune === tuneKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full p-3 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition";
+        btn.style.backgroundColor = active ? "#47745C" : "var(--bg-main)";
+        btn.style.color = active ? "#F7F3EE" : "var(--text-primary)";
+        btn.style.borderColor = active ? "#47745C" : "var(--border-subtle)";
+        btn.innerHTML = `<span>${dict.tunes[tuneKey]}</span><span>${active ? "✓" : ""}</span>`;
+        btn.onclick = async () => {
+          const res = await apiRequest("/api/admin/config", {
+            method: "PUT",
+            body: JSON.stringify({ fixedTune: tuneKey })
+          });
+          adminConfig = res.adminConfig;
+          renderAdminDashboard();
+        };
+        tuneList.appendChild(btn);
+      });
+
+      document.getElementById("adminForceLoudCheck").checked = !!adminConfig.forceLoud;
+      document.getElementById("totalUsersBadge").textContent = dict.usersCount.replace("{count}", adminUsersList.length);
+
+      const tbody = document.getElementById("adminUsersTableBody");
+      tbody.innerHTML = "";
+
+      adminUsersList.forEach(u => {
+        const doseTxt = dict.doses[u.preferredDose] || u.preferredDose;
+        const mealTxt = u.mealInstruction === "before" ? dict.beforeMeal : dict.afterMeal;
+        const medsSummary = (u.medicines || [])
+          .map(m => `${m.name} (${m.alarmTime})`)
+          .join(", ") || "—";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-3.5 px-2 align-top">
+            <div class="font-extrabold text-sm">${esc(u.name)}</div>
+            <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
+            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--accent-caramel);">${esc(u.caregiver)}</div>` : ""}
+          </td>
+          <td class="py-3.5 px-2 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-lg sage-pill font-bold">${esc(doseTxt)}</span>
+            <div class="mt-1 font-semibold" style="color:var(--text-secondary);">${mealTxt}</div>
+          </td>
+          <td class="py-3.5 px-2 align-top max-w-xs">
+            <div class="font-semibold">${esc(medsSummary)}</div>
+          </td>
+          <td class="py-3.5 px-2 align-top" style="color:var(--text-secondary);">
+            ${u.lastLogin ? esc(new Date(u.lastLogin).toLocaleString()) : "—"}
+          </td>
+          <td class="py-3.5 px-2 align-top space-x-1.5">
+            <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="px-2.5 py-1.5 rounded-lg font-bold btn-forest">
+              ${dict.resetStatus}
+            </button>
+            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="px-2.5 py-1.5 rounded-lg font-bold bg-red-600 text-white">${dict.removeUser}</button>` : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function toggleForceLoud(val) {
+      const res = await apiRequest("/api/admin/config", {
+        method: "PUT",
+        body: JSON.stringify({ forceLoud: val })
+      });
+      adminConfig = res.adminConfig;
+    }
+
+    async function adminResetUserTaken(userId) {
+      const res = await apiRequest(`/api/admin/users/${userId}/reset-taken`, { method: "POST" });
+      adminUsersList = res.users;
+      renderAdminDashboard();
+    }
+
+    async function adminDeleteUser(userId) {
+      if (!confirm("Remove this user and all their medicines?")) return;
+      const res = await apiRequest(`/api/admin/users/${userId}`, { method: "DELETE" });
+      adminUsersList = res.users;
+      renderAdminDashboard();
+    }
+
+    function exportAllUsersCSV() {
+      const rows = [["User ID", "Name", "Login Identifier", "Preferred Dose", "Meal Instruction", "Last Login", "Medicines"]];
+      adminUsersList.forEach(u => {
+        const meds = (u.medicines || []).map(m => `${m.name}@${m.alarmTime}`).join(" | ");
+        rows.push([u.id, u.name, u.identifier, u.preferredDose, u.mealInstruction, u.lastLogin, meds]);
+      });
+      const csv = rows.map(r => r.map(v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "medicall_user_login_records.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       9. WEB AUDIO API LOUD ALARM ENGINE (ADMIN-FIXED TUNE)
+       ===================================================================== */
+    let audioCtx = null;
+    let alarmInterval = null;
+
+    function playFixedAlarmTune() {
+      stopAlarmSound();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const tune = adminConfig.fixedTune;
+      const gainLevel = adminConfig.forceLoud ? 0.95 : 0.65;
+
+      const burst = () => {
+        if (!audioCtx || !alarmInterval) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (tune === "classic_siren") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(780, now);
+          osc.frequency.linearRampToValueAtTime(1320, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(780, now + 0.7);
+        } else if (tune === "futuristic_chime") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(1174.66, now + 0.2);
+          osc.frequency.setValueAtTime(1567.98, now + 0.4);
+        } else {
+          osc.type = "square";
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.3);
+        }
+
+        gain.gain.setValueAtTime(gainLevel, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.76);
+      };
+
+      alarmInterval = setInterval(burst, 900);
+      burst();
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 250, 500, 250, 500]);
+      }
+    }
+
+    function stopAlarmSound() {
+      if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+      if (navigator.vibrate) {
+        navigator.vibrate(0);
+      }
+    }
+
+    function previewAdminTune() {
+      playFixedAlarmTune();
+    }
+
+    function triggerMedicineAlarm(medId) {
+      if (!currentUserData) return;
+      const med = currentUserData.medicines.find(m => m.id === medId);
+      if (!med) return;
+      showAlarmOverlay(med);
+    }
+
+    function triggerTestAlarm() {
+      const sampleMed =
+        (currentUserData && currentUserData.medicines && currentUserData.medicines[0]) || {
+          id: "test_med",
+          name: "Dolo 650",
+          dose: "1 Tablet",
+          meal: "after",
+          photo: createMedicineSVG("DOLO 650", "#47745C")
+        };
+      showAlarmOverlay(sampleMed);
+    }
+
+    const alarmQueue = [];
+    function showAlarmOverlay(med) {
+      if (activeAlarmMed) { if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med); return; }
+      activeAlarmMed = med;
+      const dict = I18N[sessionState.lang];
+      const localizedDose = dict.doses[med.dose] || med.dose;
+      const localizedMeal = med.meal === "before" ? dict.beforeMeal : dict.afterMeal;
+
+      document.getElementById("alarmMedPhoto").src = med.photo;
+      document.getElementById("alarmMedName").textContent = med.name;
+      document.getElementById("alarmMedMeta").textContent = `${localizedDose} • ${localizedMeal}`;
+      document.getElementById("alarmTuneNotice").textContent =
+        `${dict.fixedAlarmTune} ${dict.tunes[adminConfig.fixedTune]}`;
+
+      document.getElementById("alarmOverlay").classList.remove("hidden");
+      playFixedAlarmTune();
+    }
+
+    async function dismissAlarm(markAsTaken) {
+      stopAlarmSound();
+      document.getElementById("alarmOverlay").classList.add("hidden");
+      if (activeAlarmMed && activeAlarmMed.id !== "test_med" && currentUserData) {
+        if (markAsTaken) {
+          await toggleMedicineTaken(activeAlarmMed.id, true);
+        } else {
+          const snoozeEnd = Date.now() + 5 * 60 * 1000;
+          const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${activeAlarmMed.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ timerEnd: snoozeEnd })
+          });
+          currentUserData.medicines = res.medicines;
+          renderPatientDashboard();
+        }
+      }
+      activeAlarmMed = null;
+      if (alarmQueue.length) showAlarmOverlay(alarmQueue.shift());
+    }
+
+    /* =====================================================================
+       10. LIVE CLOCK & SCHEDULER LOOP
+       ===================================================================== */
+    setInterval(() => {
+      const now = new Date();
+      const clockEl = document.getElementById("activeClockDisplay");
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      if (!currentUserData) return;
+
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      let needsRefresh = false;
+
+      currentUserData.medicines.forEach(med => {
+        if (med.timerEnd) {
+          if (Date.now() >= med.timerEnd) {
+            med.timerEnd = null;
+            apiRequest(`/api/users/${currentUserData.id}/medicines/${med.id}`, {
+              method: "PUT",
+              body: JSON.stringify({ timerEnd: null })
+            }).catch(() => {});
+            showAlarmOverlay(med);
+            needsRefresh = true;
+          } else {
+            const b = document.querySelector(`[data-timer="${med.id}"]`);
+            const s = Math.max(0, Math.ceil((med.timerEnd - Date.now()) / 1000));
+            if (b) b.textContent = `⏱ ${t("timerLeft")}: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+          }
+        }
+
+        const trigKey = `${todayStr()} ${hhmm}`;
+        if (!isTaken(med) && med.alarmTime === hhmm && med.lastTriggeredMinute !== trigKey) {
+          med.lastTriggeredMinute = trigKey;
+          apiRequest(`/api/users/${currentUserData.id}/medicines/${med.id}`, {
+            method: "PUT",
+            body: JSON.stringify({ lastTriggeredMinute: trigKey })
+          }).catch(() => {});
+          showAlarmOverlay(med);
+        }
+      });
+
+      if (needsRefresh && !document.getElementById("patientDashboard").classList.contains("hidden")) {
+        renderPatientDashboard();
+      }
+    }, 1000);
+
+    /* =====================================================================
+       11. BOOTSTRAP SESSION FROM BACKEND SERVER
+       ===================================================================== */
+    async function bootstrapApp() {
+      applyTheme();
+      applyLanguage();
+      attachSlideGesture(
+        document.getElementById("alarmSlideTrack"),
+        document.getElementById("alarmSlideKnob"),
+        () => dismissAlarm(false),
+        () => dismissAlarm(true)
+      );
+
+      try {
+        const cfg = await apiRequest("/api/config");
+        adminConfig = cfg.adminConfig;
+
+        if (sessionState.auth) {
+          if (sessionState.auth.role === "admin") {
+            const ov = await apiRequest("/api/admin/overview");
+            adminConfig = ov.adminConfig;
+            adminUsersList = ov.users;
+          } else if (sessionState.auth.role === "patient") {
+            const uRes = await apiRequest(`/api/users/${sessionState.auth.id}`);
+            currentUserData = uRes.user;
+            adminConfig = uRes.adminConfig;
+          }
+        }
+      } catch (err) {
+        sessionState.auth = null;
+        saveSession();
+      }
+
+      applyLanguage();
+      renderCurrentView();
+    }
+
+    document.addEventListener("pointerdown", () => {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx && C) audioCtx = new C();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }, { once: true });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMedicineModal(); });
+    [["lblLoginId","loginIdentifier"],["lblLoginPass","loginPassword"],["lblRegName","regName"],["lblRegId","regIdentifier"],["lblRegPass","regPassword"],["lblRegCaregiver","regCaregiver"],["lblAdminEmail","adminEmail"],["lblAdminPass","adminPassword"],["lblMedName","medNameInput"],["lblMedDose","medDoseInput"],["lblUserAlarmTime","medAlarmTimeInput"],["lblCountdownMins","medTimerMinsInput"],["lblMedPhoto","medPhotoInput"]]
+      .forEach(([l, i]) => { const el = document.getElementById(l); if (el) el.setAttribute("for", i); });
+    bootstrapApp();
+  </script>
+</body>
+</html>
