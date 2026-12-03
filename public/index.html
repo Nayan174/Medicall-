@@ -37,7 +37,7 @@
       --mc-text: #1B263B;
 
       --bg-main: #F6FBF8;
-      --bg-surface: rgba(255, 255, 255, 0.88);
+      --bg-surface: rgba(255, 255, 255, 0.9);
       --bg-card: #EBF5EE;
       --bg-sage: #D8F3DC;
       --text-primary: #1B263B;
@@ -51,7 +51,7 @@
       --border-subtle: rgba(45, 106, 79, 0.18);
       --shadow-soft: 0 12px 32px -8px rgba(27, 67, 50, 0.12), 0 4px 12px -4px rgba(27, 38, 59, 0.06);
       --shadow-elevated: 0 22px 44px -10px rgba(27, 67, 50, 0.2), 0 8px 18px -6px rgba(27, 38, 59, 0.08);
-      --glass-bg: rgba(246, 251, 248, 0.78);
+      --glass-bg: rgba(246, 251, 248, 0.8);
       --glass-border: rgba(45, 106, 79, 0.16);
       --bg-photo: none;
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -60,7 +60,7 @@
     html.dark,
     html[data-theme="dark"] {
       --bg-main: #071712;
-      --bg-surface: rgba(16, 46, 36, 0.78);
+      --bg-surface: rgba(16, 46, 36, 0.82);
       --bg-card: #0E2920;
       --bg-sage: #163B2E;
       --text-primary: #ECfdf5;
@@ -74,13 +74,13 @@
       --border-subtle: rgba(74, 222, 128, 0.2);
       --shadow-soft: 0 14px 32px -8px rgba(0, 0, 0, 0.58);
       --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.76);
-      --glass-bg: rgba(7, 23, 18, 0.8);
+      --glass-bg: rgba(7, 23, 18, 0.82);
       --glass-border: rgba(74, 222, 128, 0.18);
     }
 
     html[data-theme="light"] {
       --bg-main: #F3FBF6;
-      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-surface: rgba(255, 255, 255, 0.88);
       --bg-card: #EBF5EE;
       --bg-sage: #D8F3DC;
       --text-primary: #0F2A20;
@@ -114,16 +114,16 @@
       margin: 0;
       overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 14% 12%, rgba(74, 222, 128, 0.14), transparent 38%),
-        radial-gradient(circle at 86% 20%, rgba(34, 197, 94, 0.12), transparent 44%),
-        linear-gradient(180deg, rgba(7, 23, 18, 0.04), transparent);
+        radial-gradient(circle at 12% 10%, rgba(149, 213, 178, 0.24), transparent 40%),
+        radial-gradient(circle at 88% 18%, rgba(64, 145, 108, 0.16), transparent 45%),
+        linear-gradient(180deg, rgba(45, 106, 79, 0.04), transparent);
     }
 
     html.dark body,
     html[data-theme="dark"] body {
       background-image:
-        radial-gradient(circle at 18% 14%, rgba(34, 197, 94, 0.2), transparent 42%),
-        radial-gradient(circle at 85% 22%, rgba(74, 222, 128, 0.12), transparent 45%),
+        radial-gradient(circle at 18% 14%, rgba(34, 197, 94, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(74, 222, 128, 0.14), transparent 45%),
         linear-gradient(180deg, #071712 0%, #0E2920 100%);
     }
 
@@ -169,13 +169,37 @@
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       box-shadow: var(--shadow-soft);
-      transition: background-color 0.3s var(--ease-smooth), border-color 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
+      transition: background-color 0.3s var(--ease-smooth), border-color 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth), transform 0.3s var(--ease-smooth);
+    }
+
+    .mc-stat-tile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), border-color 0.28s var(--ease-smooth);
+    }
+    .mc-stat-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 4px;
+      background: linear-gradient(180deg, var(--mc-accent-teal), var(--mc-primary));
+      opacity: 0.7;
+      transition: width 0.28s var(--ease-smooth), opacity 0.28s var(--ease-smooth);
+    }
+    .mc-stat-tile:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-elevated);
+      border-color: rgba(45, 106, 79, 0.38);
+    }
+    .mc-stat-tile:hover::after {
+      width: 6px;
+      opacity: 1;
     }
 
     .card-panel {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
+      transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .sage-pill {
@@ -185,15 +209,32 @@
     }
 
     .btn-forest {
+      position: relative;
+      overflow: hidden;
       background: linear-gradient(135deg, var(--mc-primary) 0%, var(--mc-accent-teal) 100%);
       color: #F6FBF8;
       box-shadow: 0 8px 20px -6px rgba(45, 106, 79, 0.45);
       transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), filter 0.22s var(--ease-smooth);
     }
+    .btn-forest::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.55s var(--ease-smooth);
+      pointer-events: none;
+    }
     .btn-forest:hover {
       transform: translateY(-2px);
       box-shadow: 0 12px 24px -6px rgba(45, 106, 79, 0.58);
       filter: brightness(1.04);
+    }
+    .btn-forest:hover::before {
+      left: 140%;
     }
     .btn-forest:active {
       transform: translateY(0) scale(0.98);
@@ -270,10 +311,10 @@
       position: relative;
       height: 64px;
       border-radius: 9999px;
-      background: rgba(246, 251, 248, 0.94);
+      background: rgba(246, 251, 248, 0.96);
       backdrop-filter: blur(12px);
       border: 1.5px solid rgba(45, 106, 79, 0.35);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
       user-select: none;
       touch-action: none;
       overflow: hidden;
@@ -321,10 +362,40 @@
 
     .mc-wave-bar {
       width: 4px;
-      height: 18px;
+      height: 20px;
       border-radius: 999px;
       background: var(--mc-primary);
-      animation: waveformBar 0.7s ease-in-out infinite;
+      transform: scaleY(0.35);
+      transform-origin: center;
+      transition: background-color 0.25s var(--ease-smooth);
+    }
+    .mc-wave-active .mc-wave-bar {
+      background: #D97724;
+      animation: waveformBar 0.65s ease-in-out infinite;
+    }
+
+    .mc-admin-row {
+      transition: background-color 0.22s var(--ease-smooth), transform 0.22s var(--ease-smooth);
+    }
+    .mc-admin-row:hover {
+      background-color: rgba(45, 106, 79, 0.07);
+    }
+
+    .mc-med-card {
+      box-shadow: 0 18px 38px -12px rgba(15, 42, 32, 0.28), 0 6px 16px -6px rgba(27, 38, 59, 0.14);
+    }
+    .mc-med-card:hover {
+      box-shadow: 0 26px 50px -12px rgba(27, 67, 50, 0.36), 0 10px 22px -6px rgba(27, 38, 59, 0.18);
+    }
+
+    .mc-status-pending-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #1B263B;
+      margin-right: 6px;
+      animation: mcDotPulse 1.6s ease-in-out infinite;
     }
 
     .toast {
@@ -413,8 +484,13 @@
     }
 
     @keyframes waveformBar {
-      0%, 100% { transform: scaleY(0.3); }
+      0%, 100% { transform: scaleY(0.32); }
       50% { transform: scaleY(1); }
+    }
+
+    @keyframes mcDotPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.65; }
+      50% { transform: scale(1.2); opacity: 1; }
     }
 
     @keyframes mcFabPulse {
@@ -601,13 +677,13 @@
 
         <!-- Trust Chips -->
         <div class="flex flex-wrap gap-2.5">
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5 hover:-translate-y-0.5">
             <span>🌐</span> <span id="chipMultilingual">Multilingual</span>
           </span>
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5 hover:-translate-y-0.5">
             <span>🔊</span> <span id="chipLoudAlarms">Loud Alarms</span>
           </span>
-          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5 hover:-translate-y-0.5">
             <span>🛡️</span> <span id="chipCaregiverAlerts">Caregiver Alerts</span>
           </span>
         </div>
@@ -788,21 +864,21 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4 hover:-translate-y-1">
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-forest">1</div>
             <div>
               <h4 id="step1Title" class="font-bold text-base">Add Medicine</h4>
               <p id="step1Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Snap the strip photo, set dosage, meal rule, and schedule or countdown timer.</p>
             </div>
           </div>
-          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4 hover:-translate-y-1">
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-caramel">2</div>
             <div>
               <h4 id="step2Title" class="font-bold text-base">Get a Loud Alarm</h4>
               <p id="step2Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Full-screen incoming-call alert with admin-configured high-visibility chime or siren.</p>
             </div>
           </div>
-          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4 hover:-translate-y-1">
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-forest">3</div>
             <div>
               <h4 id="step3Title" class="font-bold text-base">Mark as Taken</h4>
@@ -816,69 +892,76 @@
 
   <!-- ================= PATIENT PANEL ================= -->
   <section id="patientDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-    <div class="surface-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="mc-card-anim surface-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
-        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center rounded-full p-1" style="background: rgba(45,106,79,0.08);">
           <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg-sage)" stroke-width="6"/>
-            <circle id="doseProgressCircle" cx="32" cy="32" r="26" fill="none" stroke="#2D6A4F" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.5s var(--ease-smooth);"/>
+            <circle id="doseProgressCircle" cx="32" cy="32" r="26" fill="none" stroke="#2D6A4F" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.65s var(--ease-smooth);"/>
           </svg>
           <span id="doseProgressLabel" class="absolute text-xs font-extrabold">0/0</span>
         </div>
         <div>
-          <span id="welcomeBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold sage-pill mb-1">Active Patient</span>
-          <h2 id="patientGreeting" class="text-2xl font-extrabold"></h2>
+          <span id="welcomeBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold sage-pill mb-1">
+            <span class="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" aria-hidden="true"></span>
+            <span>Active Patient</span>
+          </span>
+          <h2 id="patientGreeting" class="text-2xl sm:text-3xl font-extrabold tracking-tight"></h2>
           <p id="patientPrefsSummary" class="text-xs font-semibold mt-0.5" style="color:var(--text-secondary);"></p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-        <div class="px-3.5 py-2 rounded-2xl card-panel flex items-center gap-2 text-xs font-bold">
+        <div class="px-3.5 py-2.5 rounded-2xl card-panel flex items-center gap-2 text-xs font-bold">
+          <span aria-hidden="true">🎵</span>
           <span id="lblFixedTuneInfo">Fixed Alarm Tune:</span>
           <span id="currentFixedTuneLabel" class="px-2.5 py-0.5 rounded-lg sage-pill"></span>
         </div>
 
         <button type="button" onclick="openMedicineModal()" id="btnAddMedicine" class="mc-fab-glow px-5 py-3 rounded-2xl font-bold text-sm btn-forest flex items-center gap-2">
-          <span>+</span>
+          <span class="text-base leading-none">+</span>
           <span id="txtAddMedicine">Add Medicine</span>
         </button>
       </div>
     </div>
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+      <div class="mc-card-anim mc-stat-tile surface-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between" style="animation-delay: 40ms;">
         <div>
           <p id="statTotalLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Total Medicines</p>
-          <p id="statTotalVal" class="text-2xl font-extrabold mt-1">0</p>
+          <p id="statTotalVal" class="text-2xl sm:text-3xl font-extrabold mt-1">0</p>
         </div>
-        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">💊</span>
+        <span class="w-11 h-11 rounded-2xl sage-pill flex items-center justify-center text-lg shadow-sm" aria-hidden="true">💊</span>
       </div>
-      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+      <div class="mc-card-anim mc-stat-tile surface-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between" style="animation-delay: 90ms;">
         <div>
           <p id="statTakenLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Taken Today</p>
-          <p id="statTakenVal" class="text-2xl font-extrabold mt-1" style="color:var(--mc-primary);">0</p>
+          <p id="statTakenVal" class="text-2xl sm:text-3xl font-extrabold mt-1" style="color:var(--mc-primary);">0</p>
         </div>
-        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">✅</span>
+        <span class="w-11 h-11 rounded-2xl sage-pill flex items-center justify-center text-lg shadow-sm" aria-hidden="true">✅</span>
       </div>
-      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+      <div class="mc-card-anim mc-stat-tile surface-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between" style="animation-delay: 140ms;">
         <div>
           <p id="statPendingLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Pending</p>
-          <p id="statPendingVal" class="text-2xl font-extrabold mt-1" style="color:var(--caramel-text);">0</p>
+          <p id="statPendingVal" class="text-2xl sm:text-3xl font-extrabold mt-1" style="color:var(--caramel-text);">0</p>
         </div>
-        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">⏰</span>
+        <span class="w-11 h-11 rounded-2xl sage-pill flex items-center justify-center text-lg shadow-sm" aria-hidden="true">⏰</span>
       </div>
-      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+      <div class="mc-card-anim mc-stat-tile surface-panel rounded-2xl p-4 sm:p-5 flex items-center justify-between" style="animation-delay: 190ms;">
         <div>
           <p id="statTimersLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Active Timers</p>
-          <p id="statTimersVal" class="text-2xl font-extrabold mt-1">0</p>
+          <p id="statTimersVal" class="text-2xl sm:text-3xl font-extrabold mt-1">0</p>
         </div>
-        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">⏱</span>
+        <span class="w-11 h-11 rounded-2xl sage-pill flex items-center justify-center text-lg shadow-sm" aria-hidden="true">⏱</span>
       </div>
     </div>
 
-    <div class="rounded-2xl px-4 py-3 sage-pill flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
-      <span id="slideHintText">Slide left for Schedule or slide right for Taken on any medicine card</span>
-      <span class="px-3 py-1 rounded-full card-panel font-mono text-xs" id="activeClockDisplay"></span>
+    <div class="rounded-2xl px-4 py-3 sage-pill flex flex-wrap items-center justify-between gap-2 text-xs font-bold shadow-sm">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full card-panel font-mono text-[11px]" aria-hidden="true">◀ • ▶</span>
+        <span id="slideHintText">Slide left for Schedule or slide right for Taken on any medicine card</span>
+      </div>
+      <span class="px-3 py-1 rounded-full card-panel font-mono text-xs font-extrabold" id="activeClockDisplay"></span>
     </div>
 
     <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -886,11 +969,14 @@
 
   <!-- ================= ADMIN PANEL ================= -->
   <section id="adminDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-    <div class="surface-panel rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+    <div class="mc-card-anim surface-panel rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative overflow-hidden">
       <div>
-        <span id="adminRoleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold btn-caramel mb-1.5">System Administrator</span>
-        <h2 id="adminPanelTitle" class="text-2xl font-extrabold">Admin Control Center</h2>
-        <p id="adminPanelSubtitle" class="text-xs font-medium mt-1" style="color:var(--text-secondary);">Manage all logged-in user records and configure the fixed alarm tune.</p>
+        <span id="adminRoleBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold btn-caramel mb-1.5">
+          <span>🛡️</span>
+          <span>System Administrator</span>
+        </span>
+        <h2 id="adminPanelTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight">Admin Control Center</h2>
+        <p id="adminPanelSubtitle" class="text-xs sm:text-sm font-medium mt-1" style="color:var(--text-secondary);">Manage all logged-in user records and configure the fixed alarm tune.</p>
       </div>
 
       <div class="flex flex-wrap gap-2">
@@ -902,16 +988,16 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <div class="surface-panel rounded-3xl p-6 space-y-4 lg:col-span-1">
+      <div class="mc-card-anim surface-panel rounded-3xl p-6 space-y-4 lg:col-span-1" style="animation-delay: 60ms;">
         <div class="flex items-center justify-between">
           <h3 id="adminTuneTitle" class="text-lg font-extrabold">Fixed Alarm Tune</h3>
           <span id="adminOnlyTag" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-caramel">Admin Only</span>
         </div>
-        <p id="adminTuneDesc" class="text-xs" style="color:var(--text-secondary);">
+        <p id="adminTuneDesc" class="text-xs leading-relaxed" style="color:var(--text-secondary);">
           Only the administrator can change the fixed loud alarm tone used across all patient reminders.
         </p>
 
-        <div class="card-panel rounded-2xl px-4 py-3 flex items-center justify-between">
+        <div id="adminWaveformBox" class="card-panel rounded-2xl px-4 py-3 flex items-center justify-between">
           <span class="text-xs font-bold" id="tuneWaveformLabel">Audio Output Level</span>
           <div class="flex items-center gap-1.5 h-6" aria-hidden="true">
             <span class="mc-wave-bar" style="animation-delay:0s"></span>
@@ -925,37 +1011,38 @@
         <div class="space-y-2" id="adminTuneOptions"></div>
 
         <div class="pt-2 flex gap-2">
-          <button type="button" onclick="previewAdminTune()" id="btnPreviewTune" class="flex-1 py-2.5 rounded-xl text-xs font-bold btn-caramel">
-            Preview Tune
+          <button type="button" onclick="previewAdminTune()" id="btnPreviewTune" class="flex-1 py-2.5 rounded-xl text-xs font-bold btn-caramel flex items-center justify-center gap-1.5">
+            <span aria-hidden="true">▶</span>
+            <span>Preview Tune</span>
           </button>
-          <button type="button" onclick="stopAlarmSound()" id="btnStopPreview" class="px-4 py-2.5 rounded-xl text-xs font-bold card-panel">
+          <button type="button" onclick="stopAlarmSound()" id="btnStopPreview" class="px-4 py-2.5 rounded-xl text-xs font-bold card-panel hover:scale-[1.02]">
             Stop
           </button>
         </div>
 
         <div class="pt-3 border-t" style="border-color:var(--border-subtle);">
-          <label class="flex items-center justify-between text-xs font-bold cursor-pointer">
+          <label class="flex items-center justify-between text-xs font-bold cursor-pointer p-2 rounded-xl card-panel">
             <span id="lblForceLoud">Force Maximum Loud Alarm</span>
             <input type="checkbox" id="adminForceLoudCheck" onchange="toggleForceLoud(this.checked)" class="w-4 h-4 accent-[#2D6A4F]" />
           </label>
         </div>
       </div>
 
-      <div class="surface-panel rounded-3xl p-6 lg:col-span-2 space-y-4">
+      <div class="mc-card-anim surface-panel rounded-3xl p-6 lg:col-span-2 space-y-4" style="animation-delay: 120ms;">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="adminUsersTitle" class="text-lg font-extrabold">All User Login &amp; Medicine Data</h3>
           <span id="totalUsersBadge" class="px-3 py-1 rounded-full text-xs font-bold sage-pill"></span>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto rounded-2xl border" style="border-color:var(--border-subtle);">
           <table class="w-full text-left border-collapse text-xs">
             <thead>
-              <tr class="border-b" style="border-color:var(--border-subtle);color:var(--text-secondary);">
-                <th id="thUser" class="py-3 px-2 font-bold">User</th>
-                <th id="thLoginPrefs" class="py-3 px-2 font-bold">Login Dose &amp; Meal</th>
-                <th id="thMeds" class="py-3 px-2 font-bold">Medicines &amp; Alarms</th>
-                <th id="thLastLogin" class="py-3 px-2 font-bold">Status / Login</th>
-                <th id="thActions" class="py-3 px-2 font-bold">Actions</th>
+              <tr class="border-b card-panel" style="border-color:var(--border-subtle);color:var(--text-secondary);">
+                <th id="thUser" class="py-3.5 px-3 font-bold">User</th>
+                <th id="thLoginPrefs" class="py-3.5 px-3 font-bold">Login Dose &amp; Meal</th>
+                <th id="thMeds" class="py-3.5 px-3 font-bold">Medicines &amp; Alarms</th>
+                <th id="thLastLogin" class="py-3.5 px-3 font-bold">Status / Login</th>
+                <th id="thActions" class="py-3.5 px-3 font-bold">Actions</th>
               </tr>
             </thead>
             <tbody id="adminUsersTableBody" class="divide-y" style="border-color:var(--border-subtle);"></tbody>
@@ -1617,7 +1704,7 @@
       document.getElementById("lblAdminPass").textContent = dict.adminPass;
       document.getElementById("btnAdminSubmit").textContent = dict.enterAdmin;
 
-      document.getElementById("welcomeBadge").textContent = dict.activePatient;
+      document.getElementById("welcomeBadge").lastChild.textContent = " " + dict.activePatient;
       document.getElementById("lblFixedTuneInfo").textContent = dict.fixedAlarmTune;
       document.getElementById("currentFixedTuneLabel").textContent = dict.tunes[adminConfig.fixedTune];
       document.getElementById("txtAddMedicine").textContent = dict.addMedicine;
@@ -1646,14 +1733,14 @@
       document.getElementById("alarmSlideLeftText").textContent = dict.slideSnooze;
       document.getElementById("alarmSlideRightText").textContent = dict.slideTaken;
 
-      document.getElementById("adminRoleBadge").textContent = dict.adminRole;
+      document.getElementById("adminRoleBadge").lastElementChild.textContent = dict.adminRole;
       document.getElementById("adminPanelTitle").textContent = dict.adminTitle;
       document.getElementById("adminPanelSubtitle").textContent = dict.adminSubtitle;
       document.getElementById("btnExportCSVText").textContent = dict.exportData;
       document.getElementById("adminTuneTitle").textContent = dict.adminTuneTitle;
       document.getElementById("adminOnlyTag").textContent = dict.adminOnly;
       document.getElementById("adminTuneDesc").textContent = dict.adminTuneDesc;
-      document.getElementById("btnPreviewTune").textContent = dict.previewTune;
+      document.getElementById("btnPreviewTune").lastElementChild.textContent = dict.previewTune;
       document.getElementById("btnStopPreview").textContent = dict.stopTune;
       document.getElementById("lblForceLoud").textContent = dict.forceLoud;
       document.getElementById("adminUsersTitle").textContent = dict.allUsersTitle;
@@ -1737,7 +1824,7 @@
       if (meds.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full surface-panel rounded-3xl p-10 text-center space-y-4">
-            <div class="w-16 h-16 mx-auto rounded-2xl sage-pill flex items-center justify-center text-3xl" aria-hidden="true">💊</div>
+            <div class="w-16 h-16 mx-auto rounded-2xl sage-pill flex items-center justify-center text-3xl mc-float-1" aria-hidden="true">💊</div>
             <p class="text-sm font-bold" style="color:var(--text-secondary);">${dict.noMedsYet}</p>
             <button type="button" onclick="openMedicineModal()" class="px-5 py-2.5 rounded-xl text-xs font-bold btn-forest">+ ${dict.addMedicine}</button>
           </div>`;
@@ -1762,27 +1849,27 @@
         }
 
         const card = document.createElement("div");
-        card.className = `mc-card-anim relative h-[510px] rounded-[2rem] overflow-hidden shadow-xl flex flex-col justify-between border transition-all duration-200 hover:-translate-y-1 ${idx === 0 ? "mc-nudge-hint" : ""}`;
+        card.className = `mc-card-anim mc-med-card relative h-[510px] rounded-[2rem] overflow-hidden flex flex-col justify-between border transition-all duration-300 hover:-translate-y-1.5 ${idx === 0 ? "mc-nudge-hint" : ""}`;
         card.style.borderColor = "var(--border-subtle)";
         card.style.animationDelay = `${Math.min(idx * 70, 350)}ms`;
 
         card.innerHTML = `
-          <img src="${esc(med.photo)}" alt="${esc(med.name)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
+          <img src="${esc(med.photo)}" alt="${esc(med.name)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105" />
           <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black/92"></div>
 
           <div class="relative z-10 p-5 text-[#F6FBF8]">
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="px-3 py-1 rounded-full text-xs font-extrabold" style="background-color:${medIsTaken ? "#2D6A4F" : "#D97724"};color:${medIsTaken ? "#F6FBF8" : "#1B263B"};">
-                ${medIsTaken ? dict.takenDone : dict.pendingStatus}
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold shadow-sm flex items-center" style="background-color:${medIsTaken ? "#2D6A4F" : "#F4A261"};color:${medIsTaken ? "#F6FBF8" : "#1B263B"};">
+                ${medIsTaken ? dict.takenDone : `<span class="mc-status-pending-dot" aria-hidden="true"></span>${dict.pendingStatus}`}
               </span>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="triggerMedicineAlarm('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
+                <button type="button" onclick="triggerMedicineAlarm('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition">
                   🔔 ${dict.ringNow}
                 </button>
-                <button type="button" onclick="openMedicineModal('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
+                <button type="button" onclick="openMedicineModal('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur transition">
                   ${dict.editBtn}
                 </button>
-                <button type="button" aria-label="Delete ${esc(med.name)}" onclick="deleteMedicine('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E63946]/80 hover:bg-[#E63946] text-white">
+                <button type="button" aria-label="Delete ${esc(med.name)}" onclick="deleteMedicine('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E63946]/85 hover:bg-[#E63946] text-white transition">
                   ✕
                 </button>
               </div>
@@ -1874,11 +1961,11 @@
         const active = adminConfig.fixedTune === tuneKey;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "w-full p-3 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition";
+        btn.className = "w-full p-3.5 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition-all duration-200 hover:-translate-y-0.5";
         btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
         btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
         btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
-        btn.innerHTML = `<span>${dict.tunes[tuneKey]}</span><span>${active ? "✓" : ""}</span>`;
+        btn.innerHTML = `<span class="flex items-center gap-2"><span>${active ? "🔊" : "🔔"}</span><span>${dict.tunes[tuneKey]}</span></span><span class="px-2 py-0.5 rounded-full text-[11px]" style="background:${active ? "rgba(255,255,255,0.2)" : "var(--bg-card)"};">${active ? "✓ Active" : "Select"}</span>`;
         btn.onclick = async () => {
           const res = await apiRequest("/api/admin/config", {
             method: "PUT",
@@ -1896,35 +1983,45 @@
       const tbody = document.getElementById("adminUsersTableBody");
       tbody.innerHTML = "";
 
-      adminUsersList.forEach(u => {
+      adminUsersList.forEach((u, idx) => {
         const doseTxt = dict.doses[u.preferredDose] || u.preferredDose;
         const mealTxt = u.mealInstruction === "before" ? dict.beforeMeal : dict.afterMeal;
-        const medsSummary = (u.medicines || [])
-          .map(m => `${m.name} (${m.alarmTime})`)
-          .join(", ") || "—";
+        const medsList = u.medicines || [];
+        const medsBadges = medsList.length
+          ? medsList.map(m => `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold sage-pill mr-1 mb-1">${esc(m.name)} (${esc(m.alarmTime)})</span>`).join("")
+          : `<span style="color:var(--text-secondary);">—</span>`;
+
+        const initials = String(u.name || "U").trim().split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
 
         const tr = document.createElement("tr");
+        tr.className = "mc-admin-row mc-card-anim";
+        tr.style.animationDelay = `${Math.min(idx * 55, 300)}ms`;
         tr.innerHTML = `
-          <td class="py-3.5 px-2 align-top">
-            <div class="font-extrabold text-sm">${esc(u.name)}</div>
-            <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
-            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--caramel-text);">${esc(u.caregiver)}</div>` : ""}
+          <td class="py-3.5 px-3 align-top">
+            <div class="flex items-start gap-2.5">
+              <span class="w-8 h-8 rounded-xl btn-forest text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${esc(initials)}</span>
+              <div>
+                <div class="font-extrabold text-sm">${esc(u.name)}</div>
+                <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
+                ${u.caregiver ? `<div class="text-[11px] font-semibold mt-0.5" style="color:var(--caramel-text);">${esc(u.caregiver)}</div>` : ""}
+              </div>
+            </div>
           </td>
-          <td class="py-3.5 px-2 align-top">
+          <td class="py-3.5 px-3 align-top">
             <span class="inline-block px-2.5 py-1 rounded-lg sage-pill font-bold">${esc(doseTxt)}</span>
             <div class="mt-1 font-semibold" style="color:var(--text-secondary);">${mealTxt}</div>
           </td>
-          <td class="py-3.5 px-2 align-top max-w-xs">
-            <div class="font-semibold">${esc(medsSummary)}</div>
+          <td class="py-3.5 px-3 align-top max-w-xs">
+            <div>${medsBadges}</div>
           </td>
-          <td class="py-3.5 px-2 align-top" style="color:var(--text-secondary);">
+          <td class="py-3.5 px-3 align-top" style="color:var(--text-secondary);">
             ${u.lastLogin ? esc(new Date(u.lastLogin).toLocaleString()) : "—"}
           </td>
-          <td class="py-3.5 px-2 align-top space-x-1.5">
+          <td class="py-3.5 px-3 align-top space-y-1.5 sm:space-y-0 sm:space-x-1.5">
             <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold btn-forest">
               ${dict.resetStatus}
             </button>
-            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold bg-[#E63946] text-white">${dict.removeUser}</button>` : ""}
+            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold bg-[#E63946] text-white hover:brightness-110 transition">${dict.removeUser}</button>` : ""}
           </td>
         `;
         tbody.appendChild(tr);
@@ -2285,8 +2382,14 @@
     /* =====================================================================
        ALARM
        ===================================================================== */
+    function setWaveformPlaying(playing) {
+      const box = document.getElementById("adminWaveformBox");
+      if (box) box.classList.toggle("mc-wave-active", !!playing);
+    }
+
     function playFixedAlarmTune() {
       stopAlarmSound();
+      setWaveformPlaying(true);
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === "suspended") audioCtx.resume();
@@ -2333,6 +2436,7 @@
     }
 
     function stopAlarmSound() {
+      setWaveformPlaying(false);
       if (alarmInterval) {
         clearInterval(alarmInterval);
         alarmInterval = null;
