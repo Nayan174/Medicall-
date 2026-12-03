@@ -261,7 +261,7 @@
           <input type="text" id="regCaregiver" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
         </div>
 
-       <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+        <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
           Create Account
         </button>
       </form>
@@ -841,8 +841,8 @@
     /* =====================================================================
        3. LANGUAGE & THEME APPLICATION
        ===================================================================== */
-    let selectedLoginDose = "1 Tablet";
-    let selectedLoginMeal = "after";
+    const selectedLoginDose = "1 Tablet";
+    const selectedLoginMeal = "after";
     let selectedMedMeal = "after";
     let selectedMedSchedules = ["morning"];
     let uploadedPhotoDataUrl = "";
@@ -877,6 +877,7 @@
 
       ["en", "mr", "hi"].forEach(code => {
         const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
         if (code === sessionState.lang) {
           btn.style.backgroundColor = "#47745C";
           btn.style.color = "#F7F3EE";
@@ -899,26 +900,13 @@
 
       document.getElementById("lblLoginId").textContent = dict.emailOrPhone;
       document.getElementById("lblLoginPass").textContent = dict.password;
-      document.getElementById("lblRegDoseChoice").textContent = dict.defaultDoseChoice;
-      document.getElementById("lblLoginMealChoice").textContent = dict.mealInstruction;
-      document.getElementById("loginMealBefore").textContent = dict.beforeMeal;
-      document.getElementById("loginMealAfter").textContent = dict.afterMeal;
       document.getElementById("btnLoginSubmit").textContent = dict.signIn;
       document.getElementById("btnDemoUser").textContent = dict.demoUserBtn;
-
-      document.querySelectorAll(".login-dose-btn").forEach(btn => {
-        const rawDose = btn.getAttribute("data-dose");
-        btn.textContent = dict.doses[rawDose] || rawDose;
-      });
-      updateLoginChoiceStyles();
 
       document.getElementById("lblRegName").textContent = dict.fullName;
       document.getElementById("lblRegId").textContent = dict.emailOrPhone;
       document.getElementById("lblRegPass").textContent = dict.password;
       document.getElementById("lblRegCaregiver").textContent = dict.caregiverContact;
-      document.getElementById("lblRegMealChoice").textContent = dict.mealInstruction;
-      document.getElementById("regMealBefore").textContent = dict.beforeMeal;
-      document.getElementById("regMealAfter").textContent = dict.afterMeal;
       document.getElementById("btnRegSubmit").textContent = dict.createAccount;
 
       document.getElementById("adminHintBanner").textContent = dict.adminHint;
@@ -974,7 +962,7 @@
     }
 
     /* =====================================================================
-       4. AUTHENTICATION & LOGIN PREFERENCE CHOICES (VIA BACKEND API)
+       4. AUTHENTICATION (VIA BACKEND API)
        ===================================================================== */
     let activeAuthTab = "login";
 
@@ -996,39 +984,6 @@
       document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
       document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
       document.getElementById("adminLoginForm").classList.toggle("hidden", tab !== "admin");
-    }
-
-    function selectLoginDose(dose) {
-      selectedLoginDose = dose;
-      updateLoginChoiceStyles();
-    }
-
-    function selectLoginMeal(meal) {
-      selectedLoginMeal = meal;
-      updateLoginChoiceStyles();
-    }
-
-    function updateLoginChoiceStyles() {
-      document.querySelectorAll(".login-dose-btn").forEach(btn => {
-        const active = btn.getAttribute("data-dose") === selectedLoginDose;
-        btn.style.backgroundColor = active ? "#47745C" : "var(--bg-main)";
-        btn.style.color = active ? "#F7F3EE" : "var(--text-primary)";
-        btn.style.borderColor = active ? "#47745C" : "var(--border-subtle)";
-      });
-
-      [
-        ["loginMealBefore", "before"],
-        ["loginMealAfter", "after"],
-        ["regMealBefore", "before"],
-        ["regMealAfter", "after"]
-      ].forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const active = selectedLoginMeal === val;
-        el.style.backgroundColor = active ? "#85613B" : "var(--bg-main)";
-        el.style.color = active ? "#F7F3EE" : "var(--text-primary)";
-        el.style.borderColor = active ? "#85613B" : "var(--border-subtle)";
-      });
     }
 
     async function handleUserLogin(e) {
@@ -1271,7 +1226,7 @@
       let startX = 0;
       let currentOffset = 0;
 
-      const getMaxOffset = () => (trackEl.clientWidth / 2) - 34;
+      const getMaxOffset = () => Math.max(60, (trackEl.clientWidth / 2) - 34);
 
       const onStart = (clientX) => {
         dragging = true;
@@ -1324,27 +1279,35 @@
       if (!currentUserData) return;
       const med = currentUserData.medicines.find(m => m.id === medId);
       if (!med) return;
-      const len = (med.schedules && med.schedules.length) || 1;
-      const nextIdx = ((med.activeScheduleIdx || 0) + 1) % len;
-      const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
-        method: "PUT",
-        body: JSON.stringify({ activeScheduleIdx: nextIdx })
-      });
-      currentUserData.medicines = res.medicines;
-      renderPatientDashboard();
+      try {
+        const len = (med.schedules && med.schedules.length) || 1;
+        const nextIdx = ((med.activeScheduleIdx || 0) + 1) % len;
+        const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
+          method: "PUT",
+          body: JSON.stringify({ activeScheduleIdx: nextIdx })
+        });
+        currentUserData.medicines = res.medicines;
+        renderPatientDashboard();
+      } catch (err) {
+        showToast(err.message || "Schedule update failed");
+      }
     }
 
     async function toggleMedicineTaken(medId, forceTrue = false) {
       if (!currentUserData) return;
       const med = currentUserData.medicines.find(m => m.id === medId);
       if (!med) return;
-      const nextTaken = forceTrue ? true : !isTaken(med);
-      const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
-        method: "PUT",
-        body: JSON.stringify({ taken: nextTaken, takenDate: nextTaken ? todayStr() : null, timerEnd: nextTaken ? null : med.timerEnd })
-      });
-      currentUserData.medicines = res.medicines;
-      renderPatientDashboard();
+      try {
+        const nextTaken = forceTrue ? true : !isTaken(med);
+        const res = await apiRequest(`/api/users/${currentUserData.id}/medicines/${medId}`, {
+          method: "PUT",
+          body: JSON.stringify({ taken: nextTaken, takenDate: nextTaken ? todayStr() : null, timerEnd: nextTaken ? null : med.timerEnd })
+        });
+        currentUserData.medicines = res.medicines;
+        renderPatientDashboard();
+      } catch (err) {
+        showToast(err.message || "Taken update failed");
+      }
     }
 
     /* =====================================================================
