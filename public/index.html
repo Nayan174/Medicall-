@@ -261,26 +261,7 @@
           <input type="text" id="regCaregiver" class="w-full px-4 py-3 rounded-xl input-field text-sm" />
         </div>
 
-        <!-- Dosage Choice Option on Login Panel -->
-        <div>
-          <label id="lblRegDoseChoice" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Default Dosage Choice</label>
-          <div class="grid grid-cols-3 gap-2" id="loginDoseChoices">
-            <button type="button" onclick="selectLoginDose('1 Tablet')" data-dose="1 Tablet" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
-            <button type="button" onclick="selectLoginDose('2 Tablets')" data-dose="2 Tablets" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
-            <button type="button" onclick="selectLoginDose('5 ml')" data-dose="5 ml" class="login-dose-btn py-2 px-2 rounded-xl text-xs font-bold border transition"></button>
-          </div>
-        </div>
-
-        <!-- Default Meal Instruction on Register -->
-        <div>
-          <label id="lblRegMealChoice" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Meal Instruction</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="selectLoginMeal('before')" id="regMealBefore" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition"></button>
-            <button type="button" onclick="selectLoginMeal('after')" id="regMealAfter" class="py-2.5 px-3 rounded-xl text-xs font-bold border transition"></button>
-          </div>
-        </div>
-
-        <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+       <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
           Create Account
         </button>
       </form>
