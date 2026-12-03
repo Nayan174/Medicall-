@@ -6,44 +6,74 @@
   <title>MediCall — Full-Stack Medicine Reminder System</title>
   <meta name="description" content="MediCall - multilingual medicine reminder with loud alarms." />
   <meta name="theme-color" content="#2D6A4F" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%279%27 fill=%27%232D6A4F%27/%3E%3Cpath d=%27M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7z%27 fill=%27%23FBF9F5%27/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232D6A4F%27/%3E%3Cpath d=%27M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7z%27 fill=%27%23F6FBF8%27/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Poppins (Headings), Inter (Body), Noto Sans Devanagari (Marathi & Hindi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lottie Web for optional medical motion with SVG fallback -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
+
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>tailwind.config={darkMode:"class"}</script>
+  <script>
+    tailwind.config = { darkMode: "class" };
+  </script>
+
   <style>
+    /* =====================================================================
+       DESIGN SYSTEM TOKENS (LIGHT & DARK MODE)
+       ===================================================================== */
     :root {
-      --bg-main: #F4EFE8;
-      --bg-surface: rgba(255, 253, 250, 0.88);
-      --bg-card: #EAE2D7;
-      --bg-sage: #D8E6DF;
-      --text-primary: #172A21;
-      --text-secondary: #4D6257;
+      --mc-primary: #2D6A4F;
+      --mc-primary-deep: #1B4332;
+      --mc-accent-teal: #40916C;
+      --mc-mint: #95D5B2;
+      --mc-light-green: #D8F3DC;
+      --mc-amber: #F4A261;
+      --mc-alarm-red: #E63946;
+      --mc-bg: #F6FBF8;
+      --mc-text: #1B263B;
+
+      --bg-main: #F6FBF8;
+      --bg-surface: rgba(255, 255, 255, 0.88);
+      --bg-card: #EBF5EE;
+      --bg-sage: #D8F3DC;
+      --text-primary: #1B263B;
+      --text-secondary: #485A6C;
       --accent-green: #2D6A4F;
-      --accent-green-dark: #1E4D38;
-      --accent-caramel: #A45A2A;
-      --accent-caramel-dark: #82441C;
-      --caramel-text: #82441C;
-      --green-text: #1E4D38;
-      --border-subtle: rgba(23, 42, 33, 0.14);
-      --glow-a: rgba(45, 106, 79, 0.16);
-      --glow-b: rgba(164, 90, 42, 0.14);
+      --accent-green-dark: #1B4332;
+      --accent-caramel: #D97724;
+      --accent-caramel-dark: #B45309;
+      --caramel-text: #B45309;
+      --green-text: #1B4332;
+      --border-subtle: rgba(45, 106, 79, 0.18);
+      --shadow-soft: 0 12px 32px -8px rgba(27, 67, 50, 0.12), 0 4px 12px -4px rgba(27, 38, 59, 0.06);
+      --shadow-elevated: 0 22px 44px -10px rgba(27, 67, 50, 0.2), 0 8px 18px -6px rgba(27, 38, 59, 0.08);
+      --glass-bg: rgba(246, 251, 248, 0.78);
+      --glass-border: rgba(45, 106, 79, 0.16);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     html.dark {
-      --bg-main: #0D1712;
-      --bg-surface: rgba(20, 34, 27, 0.9);
-      --bg-card: #1B2E24;
-      --bg-sage: #233B2F;
-      --text-primary: #F4EFE8;
-      --text-secondary: #B8CEC2;
+      --bg-main: #0B1410;
+      --bg-surface: rgba(16, 30, 24, 0.88);
+      --bg-card: #152820;
+      --bg-sage: #1E3A2E;
+      --text-primary: #F0F7F4;
+      --text-secondary: #A7C4B5;
       --accent-green: #40916C;
       --accent-green-dark: #52B788;
-      --accent-caramel: #C67B43;
-      --accent-caramel-dark: #D88E56;
-      --caramel-text: #F2B880;
-      --green-text: #8CE0B6;
-      --border-subtle: rgba(184, 206, 194, 0.16);
-      --glow-a: rgba(64, 145, 108, 0.2);
-      --glow-b: rgba(198, 123, 67, 0.16);
+      --accent-caramel: #F4A261;
+      --accent-caramel-dark: #E08E45;
+      --caramel-text: #F4A261;
+      --green-text: #95D5B2;
+      --border-subtle: rgba(149, 213, 178, 0.18);
+      --shadow-soft: 0 14px 32px -8px rgba(0, 0, 0, 0.55);
+      --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
+      --glass-bg: rgba(11, 20, 16, 0.78);
+      --glass-border: rgba(149, 213, 178, 0.16);
     }
 
     * {
@@ -51,157 +81,351 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       background-color: var(--bg-main);
-      background-image:
-        radial-gradient(circle at 12% 14%, var(--glow-a), transparent 42%),
-        radial-gradient(circle at 88% 82%, var(--glow-b), transparent 45%);
       color: var(--text-primary);
-      font-family: 'Segoe UI', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-      transition: background-color 0.35s ease, color 0.35s ease;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      transition: background-color 0.32s var(--ease-smooth), color 0.32s var(--ease-smooth);
       margin: 0;
       overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(149, 213, 178, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(64, 145, 108, 0.12), transparent 40%);
+    }
+
+    html.dark body {
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(45, 106, 79, 0.22), transparent 38%),
+        radial-gradient(circle at 86% 20%, rgba(64, 145, 108, 0.12), transparent 42%);
+    }
+
+    h1, h2, h3, h4, .mc-heading {
+      font-family: 'Poppins', 'Noto Sans Devanagari', system-ui, sans-serif;
+    }
+
+    /* =====================================================================
+       SURFACES, GLASSMORPHISM & BUTTONS (BEM-INSPIRED CLASSES)
+       ===================================================================== */
+    .mc-glass-header {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
     }
 
     .surface-panel {
       background-color: var(--bg-surface);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      transition: background-color 0.3s var(--ease-smooth), border-color 0.3s var(--ease-smooth), box-shadow 0.3s var(--ease-smooth);
     }
 
     .card-panel {
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
+      transition: background-color 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), transform 0.25s var(--ease-smooth);
     }
 
     .sage-pill {
       background-color: var(--bg-sage);
       color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
     }
 
     .btn-forest {
-      background: linear-gradient(135deg, var(--accent-green), var(--accent-green-dark));
-      color: #FBF9F5;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      background: linear-gradient(135deg, var(--mc-primary) 0%, var(--mc-accent-teal) 100%);
+      color: #F6FBF8;
+      box-shadow: 0 8px 20px -6px rgba(45, 106, 79, 0.45);
+      transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), filter 0.22s var(--ease-smooth);
     }
     .btn-forest:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 22px -6px rgba(45, 106, 79, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -6px rgba(45, 106, 79, 0.58);
       filter: brightness(1.04);
     }
     .btn-forest:active {
-      transform: translateY(0) scale(0.99);
+      transform: translateY(0) scale(0.98);
     }
 
     .btn-caramel {
-      background: linear-gradient(135deg, var(--accent-caramel), var(--accent-caramel-dark));
-      color: #FBF9F5;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      background: linear-gradient(135deg, #D97724 0%, #F4A261 100%);
+      color: #1B263B;
+      box-shadow: 0 8px 18px -6px rgba(217, 119, 36, 0.42);
+      transition: transform 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), filter 0.22s var(--ease-smooth);
     }
     .btn-caramel:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 22px -6px rgba(164, 90, 42, 0.45);
+      transform: translateY(-2px);
       filter: brightness(1.04);
     }
 
     .input-field {
       background-color: var(--bg-main);
       color: var(--text-primary);
-      border: 1px solid var(--border-subtle);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      border: 1.5px solid var(--border-subtle);
+      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
     }
     .input-field:focus {
       outline: none;
-      border-color: var(--accent-green);
-      box-shadow: 0 0 0 3px rgba(64, 145, 108, 0.22);
+      border-color: var(--mc-primary);
+      box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.18);
+    }
+
+    /* Animated sliding pill for language switcher */
+    .mc-lang-group {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      padding: 3px;
+      border-radius: 14px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mc-lang-slider {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--mc-primary) 0%, var(--mc-accent-teal) 100%);
+      box-shadow: 0 4px 12px rgba(45, 106, 79, 0.3);
+      transition: transform 0.28s var(--ease-smooth);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .mc-lang-group[data-active-lang="mr"] .mc-lang-slider {
+      transform: translateX(100%);
+    }
+    .mc-lang-group[data-active-lang="hi"] .mc-lang-slider {
+      transform: translateX(200%);
+    }
+
+    .mc-lang-btn {
+      position: relative;
+      z-index: 1;
+      min-height: 36px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 11px;
+      transition: color 0.22s var(--ease-smooth);
+      white-space: nowrap;
+    }
+
+    /* Bell hover ring & test alarm pulse */
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(16deg); }
+      30% { transform: rotate(-14deg); }
+      45% { transform: rotate(10deg); }
+      60% { transform: rotate(-8deg); }
+      75% { transform: rotate(4deg); }
+    }
+
+    .mc-bell-hover:hover .mc-bell-icon,
+    .mc-bell-shake {
+      display: inline-block;
+      transform-origin: top center;
+      animation: bellRing 0.85s var(--ease-smooth) infinite;
+    }
+
+    /* Floating medicine elements & ECG pulse */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(4deg); }
+    }
+
+    @keyframes floatAlt {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(9px) rotate(-5deg); }
+    }
+
+    @keyframes blobDrift {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.06); }
+    }
+
+    @keyframes ecgDraw {
+      0% { stroke-dashoffset: 320; opacity: 0.5; }
+      45% { stroke-dashoffset: 0; opacity: 1; }
+      85% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -320; opacity: 0.4; }
+    }
+
+    @keyframes cardFadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cardNudgeHint {
+      0%, 100% { transform: translateX(-50%); }
+      35% { transform: translateX(calc(-50% + 14px)); }
+      65% { transform: translateX(calc(-50% - 10px)); }
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.95) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes confettiPop {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx, 40px), var(--dy, -70px)) scale(1.1) rotate(220deg); opacity: 0; }
+    }
+
+    @keyframes waveformBar {
+      0%, 100% { transform: scaleY(0.3); }
+      50% { transform: scaleY(1); }
+    }
+
+    .mc-float-1 { animation: floatSlow 7s var(--ease-smooth) infinite; }
+    .mc-float-2 { animation: floatAlt 8.5s var(--ease-smooth) 1.2s infinite; }
+    .mc-float-3 { animation: floatSlow 9.5s var(--ease-smooth) 2.1s infinite; }
+    .mc-blob { animation: blobDrift 11s var(--ease-smooth) infinite; }
+
+    .mc-ecg-path {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 0;
+      animation: ecgDraw 3.2s linear infinite;
+    }
+
+    .mc-card-anim {
+      animation: cardFadeUp 0.45s var(--ease-smooth) both;
+    }
+
+    .mc-modal-anim {
+      animation: modalPop 0.28s var(--ease-smooth) both;
+    }
+
+    .mc-fab-glow {
+      box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.55);
+      animation: mcFabPulse 2.4s infinite;
+    }
+
+    @keyframes mcFabPulse {
+      0% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(45, 106, 79, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0); }
+    }
+
+    /* Scroll reveal */
+    .mc-reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s var(--ease-smooth), transform 0.55s var(--ease-smooth);
+    }
+    .mc-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Slideable Call Pill Track */
     .slide-track {
       position: relative;
-      height: 62px;
+      height: 64px;
       border-radius: 9999px;
-      background: rgba(251, 249, 245, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(255, 255, 255, 0.65);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12), 0 12px 26px rgba(0, 0, 0, 0.35);
+      background: rgba(246, 251, 248, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(45, 106, 79, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
       user-select: none;
       touch-action: none;
       overflow: hidden;
     }
 
     html.dark .slide-track {
-      background: rgba(13, 23, 18, 0.9);
-      border-color: rgba(184, 206, 194, 0.28);
+      background: rgba(11, 20, 16, 0.92);
+      border-color: rgba(149, 213, 178, 0.32);
     }
 
     .slide-knob {
       position: absolute;
-      top: 4px;
+      top: 5px;
       left: 50%;
       width: 52px;
       height: 52px;
       border-radius: 9999px;
-      background: var(--accent-green);
-      color: #FBF9F5;
+      background: var(--mc-primary);
+      color: #F6FBF8;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
       z-index: 10;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: transform 0.24s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
     }
 
-    .slide-knob:hover {
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    .mc-nudge-hint .slide-knob {
+      animation: cardNudgeHint 1.6s var(--ease-smooth) 0.4s 1;
     }
 
     .slide-knob.dragging {
       cursor: grabbing;
       transition: none;
-    }
-
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    @keyframes bentoEnter {
-      from { opacity: 0; transform: translateY(14px) scale(0.985); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      animation: none;
     }
 
     @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(198, 123, 67, 0.72); }
-      70% { box-shadow: 0 0 0 24px rgba(198, 123, 67, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(198, 123, 67, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.65); }
+      70% { box-shadow: 0 0 0 24px rgba(230, 57, 70, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
+    }
+
+    .alarm-pulse {
+      animation: pulseRing 1.4s infinite;
     }
 
     @keyframes screenFlash {
-      0%, 100% { border-color: #C67B43; }
-      50% { border-color: #40916C; }
+      0%, 100% { border-color: var(--mc-alarm-red); box-shadow: inset 0 0 48px rgba(230, 57, 70, 0.28); }
+      50% { border-color: var(--mc-amber); box-shadow: inset 0 0 24px rgba(244, 162, 97, 0.16); }
     }
 
-    .anim-float { animation: floatGentle 5.5s ease-in-out infinite; }
-    .anim-bento { animation: bentoEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-    .alarm-pulse { animation: pulseRing 1.35s infinite; }
-
-    .med-card {
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
-    }
-    .med-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 22px 40px -12px rgba(0, 0, 0, 0.38);
-    }
-    .med-card:hover .med-card-img {
-      transform: scale(1.045);
-    }
-    .med-card-img {
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    .alarm-flash-border {
+      border: 5px solid var(--mc-alarm-red);
+      animation: screenFlash 0.95s infinite;
     }
 
-    :focus-visible { outline: 3px solid var(--accent-caramel); outline-offset: 2px; }
+    .mc-confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 90;
+      animation: confettiPop 0.85s var(--ease-smooth) forwards;
+    }
+
+    .mc-wave-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--mc-primary);
+      animation: waveformBar 0.7s ease-in-out infinite;
+    }
+
+    /* Touch target & accessibility focus ring */
+    button, [role="button"], input, select {
+      min-height: 44px;
+    }
+    .mc-lang-btn, .mc-compact-btn {
+      min-height: 36px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--mc-amber);
+      outline-offset: 2px;
+    }
+
     .toast {
       position: fixed;
       left: 50%;
@@ -209,228 +433,471 @@
       transform: translateX(-50%);
       z-index: 80;
       max-width: 90vw;
-      background: #172A21;
-      color: #FBF9F5;
+      background: var(--mc-primary-deep);
+      color: #F6FBF8;
+      border: 1px solid var(--mc-mint);
       padding: 12px 20px;
-      border-radius: 9999px;
+      border-radius: 16px;
       font-size: 13px;
       font-weight: 700;
-      border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
-      animation: bentoEnter 0.25s ease-out;
+      box-shadow: var(--shadow-elevated);
+      animation: cardFadeUp 0.25s var(--ease-smooth);
     }
-    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-    .alarm-flash-border {
-      border: 6px solid #C67B43;
-      animation: screenFlash 0.8s infinite;
+
+    @media (max-width: 639px) {
+      .mc-mobile-bottom-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 45;
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--glass-border);
+        padding: 8px 12px;
+      }
+      body.has-mobile-bar {
+        padding-bottom: 72px;
+      }
+      .mc-modal-sheet {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      .mc-modal-card {
+        border-bottom-left-radius: 0 !important;
+        border-bottom-right-radius: 0 !important;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .mc-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- FLOATING GLASS TOP BAR -->
-  <header class="sticky top-0 z-40 px-3 sm:px-6 pt-3">
-    <div class="max-w-7xl mx-auto surface-panel rounded-2xl sm:rounded-full px-4 sm:px-6 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-3">
+  <!-- TOP GLASSMORPHISM NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 mc-glass-header">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full flex items-center justify-center font-extrabold text-xl shadow-inner" style="background:linear-gradient(135deg,#2D6A4F,#40916C);color:#FBF9F5;">
-          +
+        <div class="px-3.5 py-2 rounded-full flex items-center gap-2 shadow-sm" style="background: linear-gradient(135deg, #2D6A4F 0%, #40916C 100%); color: #F6FBF8;">
+          <!-- Inline Capsule SVG Logo -->
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="10" rx="5" transform="rotate(-25 12 12)" stroke="#F6FBF8" stroke-width="2" fill="rgba(216,243,220,0.22)"/>
+            <line x1="9.5" y1="8.2" x2="14.5" y2="15.8" stroke="#F6FBF8" stroke-width="2"/>
+          </svg>
+          <h1 id="brandTitle" class="text-base sm:text-lg font-extrabold tracking-tight leading-none">MediCall</h1>
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 id="brandTitle" class="text-lg sm:text-xl font-extrabold tracking-tight leading-none" style="color:var(--text-primary);">MediCall</h1>
-            <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
-          </div>
-          <p id="brandSubtitle" class="text-[11px] font-semibold mt-0.5" style="color:var(--text-secondary);">Smart Medicine Reminder</p>
-        </div>
+        <p id="brandSubtitle" class="hidden sm:block text-xs font-semibold" style="color: var(--text-secondary);">Smart Medicine Reminder</p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Language Switcher -->
-        <div class="flex items-center rounded-full p-1 card-panel" role="group" aria-label="Language">
-          <button type="button" onclick="setLanguage('en')" id="lang-en" class="px-3 py-1 rounded-full text-xs font-bold transition">English</button>
-          <button type="button" onclick="setLanguage('mr')" id="lang-mr" class="px-3 py-1 rounded-full text-xs font-bold transition">मराठी</button>
-          <button type="button" onclick="setLanguage('hi')" id="lang-hi" class="px-3 py-1 rounded-full text-xs font-bold transition">हिंदी</button>
+      <div class="flex items-center gap-2">
+        <!-- Segmented Language Switcher with Sliding Highlight -->
+        <div id="langSwitcherGroup" class="mc-lang-group" data-active-lang="en" role="group" aria-label="Language">
+          <div class="mc-lang-slider" aria-hidden="true"></div>
+          <button type="button" onclick="setLanguage('en')" id="lang-en" class="mc-lang-btn">English</button>
+          <button type="button" onclick="setLanguage('mr')" id="lang-mr" class="mc-lang-btn">मराठी</button>
+          <button type="button" onclick="setLanguage('hi')" id="lang-hi" class="mc-lang-btn">हिंदी</button>
         </div>
 
-        <!-- Light / Dark Mode Toggle -->
-        <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="px-3.5 py-2 rounded-full text-xs font-bold card-panel flex items-center gap-1.5 shadow-sm hover:opacity-90 transition">
-          <span id="themeIcon">🌙</span>
-          <span id="themeText">Dark Mode</span>
+        <!-- Dark Mode Toggle -->
+        <button type="button" onclick="toggleTheme()" id="themeToggleBtn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="mc-compact-btn px-3 py-1.5 rounded-xl text-xs font-bold card-panel flex items-center gap-1.5 shadow-sm">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeText" class="hidden md:inline">Dark Mode</span>
         </button>
 
         <!-- Test Loud Alarm -->
-        <button type="button" onclick="triggerTestAlarm()" id="testAlarmBtn" class="hidden px-3.5 py-2 rounded-full text-xs font-bold btn-caramel shadow-sm">
-          🔔 Test Alarm
+        <button type="button" onclick="triggerTestAlarm()" id="testAlarmBtn" title="Test Loud Alarm" aria-label="Test Loud Alarm" class="hidden mc-bell-hover mc-compact-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-caramel shadow-sm flex items-center gap-1">
+          <span class="mc-bell-icon" aria-hidden="true">🔔</span>
+          <span id="testAlarmLabel" class="hidden sm:inline">Test Alarm</span>
         </button>
 
         <!-- Logout Button -->
-        <button type="button" onclick="logoutUser()" id="logoutBtn" class="hidden px-3.5 py-2 rounded-full text-xs font-bold border border-red-400/80 text-red-600 dark:text-red-300 hover:bg-red-500/10 transition">
+        <button type="button" onclick="logoutUser()" id="logoutBtn" title="Logout" aria-label="Logout" class="hidden mc-compact-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-red-400/70 text-red-600 dark:text-red-300 hover:bg-red-500/10 transition">
           Logout
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ASYMMETRIC SPLIT AUTHENTICATION VIEW -->
-  <main id="authSection" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-    <!-- Left Visual & Editorial Showcase -->
-    <div class="lg:col-span-6 space-y-6 anim-bento">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full sage-pill text-xs font-extrabold tracking-wide uppercase">
-        <span>💊</span>
-        <span>Care &amp; Timeliness</span>
+  <!-- AUTHENTICATION & HERO VIEW -->
+  <main id="authSection" class="flex-1 relative">
+    <!-- Soft Animated Gradient Blobs & Floating Pill Backdrop -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div class="mc-blob absolute -top-20 -left-20 w-80 h-80 rounded-full blur-3xl opacity-30" style="background: #95D5B2;"></div>
+      <div class="mc-blob absolute top-1/3 right-0 w-96 h-96 rounded-full blur-3xl opacity-20" style="background: #40916C; animation-delay: -4s;"></div>
+      <svg class="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="mcPillPattern" width="90" height="90" patternUnits="userSpaceOnUse">
+            <rect x="14" y="18" width="24" height="11" rx="5.5" transform="rotate(-22 26 23)" fill="#2D6A4F"/>
+            <circle cx="66" cy="58" r="6" fill="#40916C"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#mcPillPattern)"/>
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <!-- Left Hero Story & Medicine Illustration -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold sage-pill">
+          <span>💊</span>
+          <span id="heroBadgeText">Care &amp; Timeliness</span>
+        </div>
+
+        <h2 id="heroHeadline" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15]">
+          Every dose on <span style="background: linear-gradient(120deg, #2D6A4F, #40916C); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">time</span>, in your own language.
+        </h2>
+
+        <p id="heroSubcopy" class="text-sm sm:text-base max-w-xl leading-relaxed" style="color: var(--text-secondary);">
+          Reliable voice-free visual alerts, multilingual support in English, Marathi, and Hindi, and instant caregiver coordination for daily medications.
+        </p>
+
+        <!-- Trust Chips -->
+        <div class="flex flex-wrap gap-2.5">
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+            <span>🌐</span> <span id="chipMultilingual">Multilingual</span>
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+            <span>🔊</span> <span id="chipLoudAlarms">Loud Alarms</span>
+          </span>
+          <span class="px-3.5 py-1.5 rounded-full text-xs font-bold card-panel flex items-center gap-1.5">
+            <span>🛡️</span> <span id="chipCaregiverAlerts">Caregiver Alerts</span>
+          </span>
+        </div>
+
+        <!-- Hero Inline SVG Illustration + Floating Medical Elements + ECG Line -->
+        <div class="surface-panel rounded-3xl p-4 sm:p-5 relative overflow-hidden">
+          <svg viewBox="0 0 640 230" class="w-full h-auto" role="img" aria-label="Smartphone medicine reminder illustration with floating capsules and heart pulse">
+            <defs>
+              <linearGradient id="mcPhoneGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1B4332"/>
+                <stop offset="100%" stop-color="#2D6A4F"/>
+              </linearGradient>
+              <linearGradient id="mcCapGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#40916C"/>
+                <stop offset="50%" stop-color="#95D5B2"/>
+                <stop offset="100%" stop-color="#D8F3DC"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Smartphone Frame -->
+            <g class="mc-float-1">
+              <rect x="235" y="18" width="170" height="196" rx="24" fill="url(#mcPhoneGrad)" stroke="#95D5B2" stroke-width="2.5"/>
+              <rect x="247" y="34" width="146" height="164" rx="16" fill="#F6FBF8"/>
+              <rect x="259" y="50" width="122" height="58" rx="12" fill="#D8F3DC"/>
+              <circle cx="282" cy="79" r="14" fill="#2D6A4F"/>
+              <path d="M277 79h10M282 74v10" stroke="#F6FBF8" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="303" y="67" width="64" height="8" rx="4" fill="#1B4332"/>
+              <rect x="303" y="81" width="44" height="6" rx="3" fill="#40916C"/>
+              <!-- Ringing Bell Inside Card -->
+              <path d="M320 132a12 12 0 0 1 24 0c0 9 4 13 6 15H314c2-2 6-6 6-15Z" fill="#F4A261" stroke="#1B263B" stroke-width="1.5"/>
+              <circle cx="332" cy="151" r="3" fill="#E63946"/>
+              <rect x="272" y="166" width="120" height="20" rx="10" fill="#2D6A4F"/>
+              <text x="332" y="179" font-size="9" font-weight="700" fill="#F6FBF8" text-anchor="middle">08:00 AM • DOSE</text>
+            </g>
+
+            <!-- Floating Capsule -->
+            <g class="mc-float-2">
+              <rect x="70" y="42" width="76" height="28" rx="14" transform="rotate(-24 108 56)" fill="url(#mcCapGrad)" stroke="#1B4332" stroke-width="2"/>
+              <line x1="104" y1="42" x2="112" y2="70" transform="rotate(-24 108 56)" stroke="#1B4332" stroke-width="2"/>
+            </g>
+
+            <!-- Floating Tablet & Pill Bottle -->
+            <g class="mc-float-3">
+              <circle cx="115" cy="156" r="22" fill="#D8F3DC" stroke="#2D6A4F" stroke-width="2.5"/>
+              <path d="M104 156h22M115 145v22" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Pill bottle right -->
+              <rect x="488" y="64" width="54" height="72" rx="10" fill="#FFFFFF" stroke="#2D6A4F" stroke-width="2.5"/>
+              <rect x="484" y="52" width="62" height="15" rx="5" fill="#40916C"/>
+              <rect x="498" y="84" width="34" height="32" rx="6" fill="#D8F3DC"/>
+              <path d="M515 92v16M507 100h16" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Syringe Accent -->
+            <g class="mc-float-1">
+              <rect x="466" y="164" width="68" height="12" rx="4" fill="#EBF5EE" stroke="#2D6A4F" stroke-width="2"/>
+              <line x1="534" y1="170" x2="556" y2="170" stroke="#40916C" stroke-width="2.5"/>
+              <line x1="466" y1="170" x2="444" y2="170" stroke="#1B4332" stroke-width="3"/>
+            </g>
+
+            <!-- Heart-Pulse / ECG Line -->
+            <path class="mc-ecg-path" d="M24 205 L140 205 L156 184 L172 220 L188 172 L204 214 L218 205 L616 205" fill="none" stroke="#E63946" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
       </div>
 
-      <h2 class="text-4xl sm:text-5xl font-black tracking-tight leading-[1.08]" style="color:var(--text-primary);">
-        Every dose on time, in your own language.
-      </h2>
+      <!-- Right Auth Card (Login / Register / Admin) -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-lg surface-panel rounded-3xl p-6 sm:p-8 shadow-2xl">
+          <!-- Mode Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl card-panel mb-6">
+            <button type="button" onclick="switchAuthTab('login')" id="tab-login" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Login</button>
+            <button type="button" onclick="switchAuthTab('register')" id="tab-register" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Register</button>
+            <button type="button" onclick="switchAuthTab('admin')" id="tab-admin" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3l7 3v6c0 5-3.2 8.4-7 9.8-3.8-1.4-7-4.8-7-9.8V6l7-3Z" stroke="currentColor" stroke-width="2" fill="rgba(244,162,97,0.2)"/>
+                <path d="M12 8.5v6M9 11.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span id="tabAdminLabel">Admin</span>
+            </button>
+          </div>
 
-      <p class="text-sm sm:text-base font-medium max-w-xl leading-relaxed" style="color:var(--text-secondary);">
-        Visual medicine cards, full-screen call-style alarms, countdown timers, and multi-schedule tracking built for daily health routines.
-      </p>
+          <!-- USER LOGIN FORM -->
+          <form id="loginForm" onsubmit="handleUserLogin(event)" class="space-y-4">
+            <div>
+              <label id="lblLoginId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
+              <div class="relative">
+                <input type="text" id="loginIdentifier" required autocomplete="username" class="w-full pl-10 pr-4 py-3 rounded-xl input-field text-sm" placeholder="patient@medicall.app" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">✉️</span>
+              </div>
+            </div>
 
-      <!-- Custom Hero Artwork -->
-      <div class="surface-panel rounded-[2rem] p-4 sm:p-5 shadow-lg relative overflow-hidden">
-        <img
-          src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 720 310%27%3E%3Cdefs%3E%3ClinearGradient id=%27bg%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%25%27 stop-color=%27%231B4332%27/%3E%3Cstop offset=%2755%25%27 stop-color=%27%232D6A4F%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%23A45A2A%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27720%27 height=%27310%27 rx=%2724%27 fill=%27url(%23bg)%27/%3E%3Ccircle cx=%27570%27 cy=%27155%27 r=%27110%27 fill=%27rgba(251,249,245,0.1)%27/%3E%3Ccircle cx=%highlight1 x=%27570%27 cy=%27155%27 r=%2778%27 fill=%27none%27 stroke=%27rgba(216,230,223,0.45)%27 stroke-width=%272%27 stroke-dasharray=%278 6%27/%3E%3Crect x=%2742%27 y=%2754%27 width=%27295%27 height=%27202%27 rx=%2720%27 fill=%27rgba(251,249,245,0.12)%27 stroke=%27rgba(251,249,245,0.25)%27/%3E%3Crect x=%2766%27 y=%2784%27 width=%27130%27 height=%2714%27 rx=%277%27 fill=%27%23FBF9F5%27/%3E%3Crect x=%2766%27 y=%27112%27 width=%27210%27 height=%2710%27 rx=%275%27 fill=%27rgba(251,249,245,0.55)%27/%3E%3Crect x=%2766%27 y=%27156%27 width=%27112%27 height=%2734%27 rx=%2717%27 fill=%27%2374C69D%27/%3E%3Ctext x=%27122%27 y=%27178%27 font-family=%27sans-serif%27 font-size=%2713%27 font-weight=%27bold%27 fill=%27%230D1712%27 text-anchor=%27middle%27%3EMORNING • 08:00%3C/text%3E%3Crect x=%27190%27 y=%27156%27 width=%27122%27 height=%2734%27 rx=%2717%27 fill=%27%23E9965A%27/%3E%3Ctext x=%27251%27 y=%27178%27 font-family=%27sans-serif%27 font-size=%2713%27 font-weight=%27bold%27 fill=%27%230D1712%27 text-anchor=%27middle%27%3EAFTER MEAL%3C/text%3E%3Cg transform=%27translate(570,155) rotate(-24)%27%3E%3Crect x=%27-58%27 y=%27-26%27 width=%27116%27 height=%2752%27 rx=%2726%27 fill=%27%23FBF9F5%27/%3E%3Crect x=%270%27 y=%27-26%27 width=%2758%27 height=%2752%27 rx=%2726%27 fill=%27%23D8E6DF%27/%3E%3C/g%3E%3C/svg%3E"
-          alt="MediCall smart reminder schedule illustration"
-          class="w-full h-44 sm:h-52 object-cover rounded-2xl anim-float"
-        />
+            <div>
+              <label id="lblLoginPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
+              <div class="relative">
+                <input type="password" id="loginPassword" required autocomplete="current-password" class="w-full pl-10 pr-11 py-3 rounded-xl input-field text-sm" placeholder="••••••••" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🔒</span>
+                <button type="button" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show or hide password" class="mc-compact-btn absolute right-2 top-1/2 -translate-y-1/2 px-2 text-xs font-bold" style="color:var(--text-secondary);">👁</button>
+              </div>
+            </div>
+
+            <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+              Sign In
+            </button>
+          </form>
+
+          <!-- USER REGISTER FORM -->
+          <form id="registerForm" onsubmit="handleUserRegister(event)" class="hidden space-y-4">
+            <div>
+              <label id="lblRegName" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Full Name</label>
+              <div class="relative">
+                <input type="text" id="regName" required class="w-full pl-10 pr-4 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">👤</span>
+              </div>
+            </div>
+            <div>
+              <label id="lblRegId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
+              <div class="relative">
+                <input type="text" id="regIdentifier" required class="w-full pl-10 pr-4 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">📱</span>
+              </div>
+            </div>
+            <div>
+              <label id="lblRegPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
+              <div class="relative">
+                <input type="password" id="regPassword" required minlength="6" autocomplete="new-password" class="w-full pl-10 pr-11 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🔒</span>
+                <button type="button" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show or hide password" class="mc-compact-btn absolute right-2 top-1/2 -translate-y-1/2 px-2 text-xs font-bold" style="color:var(--text-secondary);">👁</button>
+              </div>
+            </div>
+            <div>
+              <label id="lblRegCaregiver" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Caregiver Contact (Optional)</label>
+              <div class="relative">
+                <input type="text" id="regCaregiver" class="w-full pl-10 pr-4 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🛡️</span>
+              </div>
+            </div>
+
+            <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+              Create Account
+            </button>
+          </form>
+
+          <!-- ADMIN LOGIN FORM -->
+          <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
+            <div class="p-3.5 rounded-2xl text-xs font-semibold border" style="background: rgba(244,162,97,0.16); border-color: rgba(244,162,97,0.45); color: var(--text-primary);" id="adminHintBanner">
+              Admin access controls all user login data and the fixed system alarm tune.
+            </div>
+            <div>
+              <label id="lblAdminEmail" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Email</label>
+              <div class="relative">
+                <input type="email" id="adminEmail" required autocomplete="username" class="w-full pl-10 pr-4 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🛡️</span>
+              </div>
+            </div>
+            <div>
+              <label id="lblAdminPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Password</label>
+              <div class="relative">
+                <input type="password" id="adminPassword" required autocomplete="current-password" class="w-full pl-10 pr-11 py-3 rounded-xl input-field text-sm" />
+                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm" aria-hidden="true">🔒</span>
+                <button type="button" onclick="togglePasswordVisibility('adminPassword', this)" aria-label="Show or hide password" class="mc-compact-btn absolute right-2 top-1/2 -translate-y-1/2 px-2 text-xs font-bold" style="color:var(--text-secondary);">👁</button>
+              </div>
+            </div>
+            <button type="submit" id="btnAdminSubmit" class="w-full py-3.5 rounded-xl font-bold text-sm btn-forest shadow-md">
+              Enter Admin Panel
+            </button>
+          </form>
+
+          <p id="authErrorMsg" role="alert" class="hidden mt-4 text-center text-xs font-bold text-red-600 dark:text-red-400"></p>
+        </div>
       </div>
     </div>
 
-    <!-- Right Auth Card -->
-    <div class="lg:col-span-6 w-full max-w-lg mx-auto lg:ml-auto surface-panel rounded-[2rem] p-6 sm:p-8 shadow-2xl anim-bento">
-      <!-- Mode Tabs -->
-      <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-full card-panel mb-6">
-        <button type="button" onclick="switchAuthTab('login')" id="tab-login" class="py-2 rounded-full text-xs sm:text-sm font-bold transition">Login</button>
-        <button type="button" onclick="switchAuthTab('register')" id="tab-register" class="py-2 rounded-full text-xs sm:text-sm font-bold transition">Register</button>
-        <button type="button" onclick="switchAuthTab('admin')" id="tab-admin" class="py-2 rounded-full text-xs sm:text-sm font-bold transition">Admin</button>
+    <!-- HOW IT WORKS SECTION -->
+    <section class="relative z-10 max-w-7xl mx-auto px-4 pb-12 mc-reveal">
+      <div class="surface-panel rounded-3xl p-6 sm:p-8">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--mc-accent-teal);" id="howItWorksTag">3-Step Routine</span>
+            <h3 id="howItWorksTitle" class="text-xl sm:text-2xl font-extrabold mt-0.5">How MediCall Works</h3>
+          </div>
+          <div id="lottieMedicalBadge" class="w-12 h-12 rounded-2xl sage-pill flex items-center justify-center" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21s-7-4.6-9.5-9.2C.8 8.7 3 5 6.6 5c2.1 0 3.9 1.1 5.4 2.8C13.5 6.1 15.3 5 17.4 5 21 5 23.2 8.7 21.5 11.8 19 16.4 12 21 12 21Z" stroke="#2D6A4F" stroke-width="2" fill="rgba(149,213,178,0.35)"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-forest">1</div>
+            <div>
+              <h4 id="step1Title" class="font-bold text-base">Add Medicine</h4>
+              <p id="step1Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Snap the strip photo, set dosage, meal rule, and schedule or countdown timer.</p>
+            </div>
+          </div>
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-caramel">2</div>
+            <div>
+              <h4 id="step2Title" class="font-bold text-base">Get a Loud Alarm</h4>
+              <p id="step2Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Full-screen incoming-call alert with admin-configured high-visibility chime or siren.</p>
+            </div>
+          </div>
+          <div class="card-panel rounded-2xl p-5 flex items-start gap-4">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-forest">3</div>
+            <div>
+              <h4 id="step3Title" class="font-bold text-base">Mark as Taken</h4>
+              <p id="step3Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Slide right on any card or alarm screen to log doses taken and keep caregivers informed.</p>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <!-- USER LOGIN FORM -->
-      <form id="loginForm" onsubmit="handleUserLogin(event)" class="space-y-4">
-        <div>
-          <label id="lblLoginId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
-          <input type="text" id="loginIdentifier" required autocomplete="username" class="w-full px-4 py-3 rounded-2xl input-field text-sm" placeholder="patient@medicall.app" />
-        </div>
-
-        <div>
-          <label id="lblLoginPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
-          <input type="password" id="loginPassword" required autocomplete="current-password" class="w-full px-4 py-3 rounded-2xl input-field text-sm" placeholder="••••••••" />
-        </div>
-
-        <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-2xl font-bold text-sm btn-forest shadow-md">
-          Sign In
-        </button>
-      </form>
-
-      <!-- USER REGISTER FORM -->
-      <form id="registerForm" onsubmit="handleUserRegister(event)" class="hidden space-y-4">
-        <div>
-          <label id="lblRegName" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Full Name</label>
-          <input type="text" id="regName" required class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-        <div>
-          <label id="lblRegId" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Email or Phone</label>
-          <input type="text" id="regIdentifier" required class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-        <div>
-          <label id="lblRegPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Password</label>
-          <input type="password" id="regPassword" required minlength="6" autocomplete="new-password" class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-        <div>
-          <label id="lblRegCaregiver" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Caregiver Contact (Optional)</label>
-          <input type="text" id="regCaregiver" class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-
-        <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-2xl font-bold text-sm btn-forest shadow-md">
-          Create Account
-        </button>
-      </form>
-
-      <!-- ADMIN LOGIN FORM -->
-      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="hidden space-y-4">
-        <div class="p-3.5 rounded-2xl sage-pill text-xs font-semibold" id="adminHintBanner">
-          Admin access controls all user login data and the fixed system alarm tune.
-        </div>
-        <div>
-          <label id="lblAdminEmail" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Email</label>
-          <input type="email" id="adminEmail" required autocomplete="username" class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-        <div>
-          <label id="lblAdminPass" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Admin Password</label>
-          <input type="password" id="adminPassword" required autocomplete="current-password" class="w-full px-4 py-3 rounded-2xl input-field text-sm" />
-        </div>
-        <button type="submit" id="btnAdminSubmit" class="w-full py-3.5 rounded-2xl font-bold text-sm btn-forest shadow-md">
-          Enter Admin Panel
-        </button>
-      </form>
-
-      <p id="authErrorMsg" role="alert" class="hidden mt-4 text-center text-xs font-bold text-red-600 dark:text-red-400"></p>
-    </div>
+    </section>
   </main>
 
-  <!-- PATIENT BENTO DASHBOARD VIEW -->
-  <section id="patientDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <!-- Asymmetric Bento Header -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-8 surface-panel rounded-[2rem] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm anim-bento">
+  <!-- PATIENT DASHBOARD VIEW -->
+  <section id="patientDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Top User Summary & Add Medicine Bar -->
+    <div class="surface-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <!-- Dose Progress Ring -->
+        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+          <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg-sage)" stroke-width="6"/>
+            <circle id="doseProgressCircle" cx="32" cy="32" r="26" fill="none" stroke="#2D6A4F" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" style="transition: stroke-dashoffset 0.5s var(--ease-smooth);"/>
+          </svg>
+          <span id="doseProgressLabel" class="absolute text-xs font-extrabold">0/0</span>
+        </div>
         <div>
-          <span id="welcomeBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold sage-pill mb-2">Active Patient</span>
-          <h2 id="patientGreeting" class="text-2xl sm:text-3xl font-black tracking-tight"></h2>
-          <p id="patientPrefsSummary" class="text-xs font-semibold mt-1" style="color:var(--text-secondary);"></p>
+          <span id="welcomeBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold sage-pill mb-1">Active Patient</span>
+          <h2 id="patientGreeting" class="text-2xl font-extrabold"></h2>
+          <p id="patientPrefsSummary" class="text-xs font-semibold mt-0.5" style="color:var(--text-secondary);"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <div class="px-3.5 py-2 rounded-2xl card-panel flex items-center gap-2 text-xs font-bold">
+          <span id="lblFixedTuneInfo">Fixed Alarm Tune:</span>
+          <span id="currentFixedTuneLabel" class="px-2.5 py-0.5 rounded-lg sage-pill"></span>
         </div>
 
-        <button type="button" onclick="openMedicineModal()" id="btnAddMedicine" class="px-5 py-3.5 rounded-2xl font-bold text-sm btn-forest shadow-md flex items-center justify-center gap-2 shrink-0">
-          <span class="text-base leading-none">+</span>
+        <button type="button" onclick="openMedicineModal()" id="btnAddMedicine" class="mc-fab-glow px-5 py-3 rounded-2xl font-bold text-sm btn-forest flex items-center gap-2">
+          <span>+</span>
           <span id="txtAddMedicine">Add Medicine</span>
         </button>
       </div>
+    </div>
 
-      <div class="lg:col-span-4 surface-panel rounded-[2rem] p-6 flex flex-col justify-between gap-3 shadow-sm anim-bento">
-        <div class="flex items-center justify-between text-xs font-bold">
-          <span id="lblFixedTuneInfo" style="color:var(--text-secondary);">Fixed Alarm Tune:</span>
-          <span id="activeClockDisplay" class="font-mono text-sm px-2.5 py-0.5 rounded-full card-panel"></span>
+    <!-- Stat Tiles (Total, Taken, Pending, Scheduled) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p id="statTotalLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Total Medicines</p>
+          <p id="statTotalVal" class="text-2xl font-extrabold mt-1">0</p>
         </div>
-        <div class="px-3.5 py-2.5 rounded-2xl sage-pill text-xs font-extrabold truncate" id="currentFixedTuneLabel"></div>
+        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">💊</span>
+      </div>
+      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p id="statTakenLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Taken Today</p>
+          <p id="statTakenVal" class="text-2xl font-extrabold mt-1" style="color:var(--mc-primary);">0</p>
+        </div>
+        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">✅</span>
+      </div>
+      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p id="statPendingLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Pending</p>
+          <p id="statPendingVal" class="text-2xl font-extrabold mt-1" style="color:var(--caramel-text);">0</p>
+        </div>
+        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">⏰</span>
+      </div>
+      <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <p id="statTimersLabel" class="text-xs font-bold uppercase tracking-wider" style="color:var(--text-secondary);">Active Timers</p>
+          <p id="statTimersVal" class="text-2xl font-extrabold mt-1">0</p>
+        </div>
+        <span class="w-10 h-10 rounded-xl sage-pill flex items-center justify-center text-base" aria-hidden="true">⏱</span>
       </div>
     </div>
 
-    <!-- Slide Control Strip -->
-    <div class="rounded-2xl px-4 py-3 card-panel flex items-center justify-between text-xs font-bold anim-bento">
+    <!-- Slide Control Instruction Banner -->
+    <div class="rounded-2xl px-4 py-3 sage-pill flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
       <span id="slideHintText">Slide left for Schedule or slide right for Taken on any medicine card</span>
-      <span aria-hidden="true">◀ • ▶</span>
+      <span class="px-3 py-1 rounded-full card-panel font-mono text-xs" id="activeClockDisplay"></span>
     </div>
 
-    <!-- Medicine Bento Grid -->
-    <div id="medicineGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+    <!-- Medicine Cards Grid -->
+    <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </section>
 
   <!-- ADMIN CONTROL PANEL VIEW -->
-  <section id="adminDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-    <div class="surface-panel rounded-[2rem] p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm anim-bento">
+  <section id="adminDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <div class="surface-panel rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
         <span id="adminRoleBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold btn-caramel mb-1.5">System Administrator</span>
-        <h2 id="adminPanelTitle" class="text-2xl sm:text-3xl font-black tracking-tight">Admin Control Center</h2>
+        <h2 id="adminPanelTitle" class="text-2xl font-extrabold">Admin Control Center</h2>
         <p id="adminPanelSubtitle" class="text-xs font-medium mt-1" style="color:var(--text-secondary);">Manage all logged-in user records and configure the fixed alarm tune.</p>
       </div>
 
       <div class="flex flex-wrap gap-2">
-        <button type="button" onclick="exportAllUsersCSV()" id="btnExportCSV" class="px-4 py-2.5 rounded-2xl text-xs font-bold btn-forest shadow-sm">
-          Export User Data
+        <button type="button" onclick="exportAllUsersCSV()" id="btnExportCSV" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-forest shadow-sm flex items-center gap-1.5">
+          <span aria-hidden="true">⬇</span>
+          <span id="btnExportCSVText">Export User Data</span>
         </button>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <div class="surface-panel rounded-[2rem] p-6 space-y-4 lg:col-span-4 shadow-sm anim-bento">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="surface-panel rounded-3xl p-6 space-y-4 lg:col-span-1">
         <div class="flex items-center justify-between">
           <h3 id="adminTuneTitle" class="text-lg font-extrabold">Fixed Alarm Tune</h3>
-          <span id="adminOnlyTag" class="px-2.5 py-1 rounded-full text-[11px] font-bold btn-caramel">Admin Only</span>
+          <span id="adminOnlyTag" class="px-2.5 py-1 rounded-lg text-[11px] font-bold btn-caramel">Admin Only</span>
         </div>
-        <p id="adminTuneDesc" class="text-xs leading-relaxed" style="color:var(--text-secondary);">
+        <p id="adminTuneDesc" class="text-xs" style="color:var(--text-secondary);">
           Only the administrator can change the fixed loud alarm tone used across all patient reminders.
         </p>
+
+        <!-- Waveform indicator -->
+        <div class="card-panel rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span class="text-xs font-bold" id="tuneWaveformLabel">Audio Output Level</span>
+          <div class="flex items-center gap-1.5 h-6" aria-hidden="true">
+            <span class="mc-wave-bar" style="animation-delay:0s"></span>
+            <span class="mc-wave-bar" style="animation-delay:0.15s"></span>
+            <span class="mc-wave-bar" style="animation-delay:0.3s"></span>
+            <span class="mc-wave-bar" style="animation-delay:0.1s"></span>
+            <span class="mc-wave-bar" style="animation-delay:0.25s"></span>
+          </div>
+        </div>
 
         <div class="space-y-2" id="adminTuneOptions"></div>
 
@@ -451,7 +918,7 @@
         </div>
       </div>
 
-      <div class="surface-panel rounded-[2rem] p-6 lg:col-span-8 space-y-4 shadow-sm anim-bento">
+      <div class="surface-panel rounded-3xl p-6 lg:col-span-2 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="adminUsersTitle" class="text-lg font-extrabold">All User Login &amp; Medicine Data</h3>
           <span id="totalUsersBadge" class="px-3 py-1 rounded-full text-xs font-bold sage-pill"></span>
@@ -476,11 +943,11 @@
   </section>
 
   <!-- ADD / EDIT MEDICINE MODAL -->
-  <div id="medicineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-lg surface-panel rounded-[2rem] p-6 space-y-4 shadow-2xl my-8 anim-bento">
+  <div id="medicineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden mc-modal-sheet fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="mc-modal-card mc-modal-anim w-full max-w-lg surface-panel rounded-3xl p-6 space-y-4 shadow-2xl my-8">
       <div class="flex items-center justify-between">
         <h3 id="modalTitle" class="text-xl font-extrabold">Add Medicine</h3>
-        <button type="button" onclick="closeMedicineModal()" aria-label="Close" class="w-9 h-9 rounded-full card-panel font-bold text-sm">✕</button>
+        <button type="button" onclick="closeMedicineModal()" aria-label="Close" class="mc-compact-btn w-9 h-9 rounded-full card-panel font-bold text-sm hover:rotate-90 transition-transform">✕</button>
       </div>
 
       <form id="medicineForm" onsubmit="saveMedicine(event)" class="space-y-4">
@@ -488,10 +955,10 @@
 
         <div>
           <label id="lblMedPhoto" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Medicine Photo (Camera / Gallery)</label>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 p-3 rounded-2xl border border-dashed" style="border-color: var(--mc-primary); background: rgba(45,106,79,0.04);">
             <img id="medPhotoPreview" src="" alt="" class="w-20 h-24 rounded-2xl object-cover card-panel border" />
             <div class="flex-1 space-y-2">
-              <input type="file" id="medPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="block w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#2D6A4F] file:text-[#FBF9F5] cursor-pointer" />
+              <input type="file" id="medPhotoInput" accept="image/*" capture="environment" onchange="handlePhotoUpload(event)" class="block w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#2D6A4F] file:text-[#F6FBF8] cursor-pointer" />
               <p id="photoHintText" class="text-[11px]" style="color:var(--text-secondary);">Capture medicine strip or bottle photo</p>
             </div>
           </div>
@@ -499,18 +966,18 @@
 
         <div>
           <label id="lblMedName" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Medicine Name</label>
-          <input type="text" id="medNameInput" required class="w-full px-4 py-2.5 rounded-2xl input-field text-sm" />
+          <input type="text" id="medNameInput" required class="w-full px-4 py-2.5 rounded-xl input-field text-sm" />
         </div>
 
         <div>
           <label id="lblMedDose" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Dosage Choice</label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 mb-2" id="medDosePresets">
-            <button type="button" onclick="setMedDose('1 Tablet')" data-dose="1 Tablet" class="med-dose-chip py-1.5 rounded-xl text-xs font-bold border"></button>
-            <button type="button" onclick="setMedDose('2 Tablets')" data-dose="2 Tablets" class="med-dose-chip py-1.5 rounded-xl text-xs font-bold border"></button>
-            <button type="button" onclick="setMedDose('1 Capsule')" data-dose="1 Capsule" class="med-dose-chip py-1.5 rounded-xl text-xs font-bold border"></button>
-            <button type="button" onclick="setMedDose('5 ml')" data-dose="5 ml" class="med-dose-chip py-1.5 rounded-xl text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('1 Tablet')" data-dose="1 Tablet" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('2 Tablets')" data-dose="2 Tablets" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('1 Capsule')" data-dose="1 Capsule" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
+            <button type="button" onclick="setMedDose('5 ml')" data-dose="5 ml" class="med-dose-chip py-1.5 rounded-lg text-xs font-bold border"></button>
           </div>
-          <input type="text" id="medDoseInput" required class="w-full px-4 py-2 rounded-2xl input-field text-sm" />
+          <input type="text" id="medDoseInput" required class="w-full px-4 py-2 rounded-xl input-field text-sm" />
         </div>
 
         <div>
@@ -526,38 +993,51 @@
           <div class="flex flex-wrap gap-2" id="scheduleCheckboxes"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label id="lblUserAlarmTime" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Daily Alarm Time</label>
-            <input type="time" id="medAlarmTimeInput" required class="w-full px-3.5 py-2.5 rounded-2xl input-field text-sm font-bold" />
+            <input type="time" id="medAlarmTimeInput" required class="w-full px-3.5 py-2.5 rounded-xl input-field text-sm font-bold" />
           </div>
           <div>
             <label id="lblCountdownMins" class="block text-xs font-bold uppercase tracking-wider mb-1.5" style="color:var(--text-secondary);">Countdown Timer (Mins)</label>
-            <input type="number" id="medTimerMinsInput" min="0" max="1440" value="0" class="w-full px-3.5 py-2.5 rounded-2xl input-field text-sm font-bold" />
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepCountdownMins(-5)" aria-label="Decrease countdown minutes" class="w-10 h-11 rounded-xl card-panel font-bold text-sm">−</button>
+              <input type="number" id="medTimerMinsInput" min="0" max="1440" value="0" class="w-full px-2.5 py-2.5 rounded-xl input-field text-sm font-bold text-center" />
+              <button type="button" onclick="stepCountdownMins(5)" aria-label="Increase countdown minutes" class="w-10 h-11 rounded-xl card-panel font-bold text-sm">+</button>
+            </div>
           </div>
         </div>
 
         <div class="flex gap-3 pt-2">
-          <button type="button" onclick="closeMedicineModal()" id="btnCancelMed" class="flex-1 py-3 rounded-2xl text-xs font-bold card-panel">Cancel</button>
-          <button type="submit" id="btnSaveMed" class="flex-1 py-3 rounded-2xl text-xs font-bold btn-forest shadow-md">Save Medicine</button>
+          <button type="button" onclick="closeMedicineModal()" id="btnCancelMed" class="flex-1 py-3 rounded-xl text-xs font-bold card-panel">Cancel</button>
+          <button type="submit" id="btnSaveMed" class="flex-1 py-3 rounded-xl text-xs font-bold btn-forest shadow-md">Save Medicine</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- FULL-SCREEN INCOMING-CALL LOUD ALARM OVERLAY -->
-  <div id="alarmOverlay" role="alertdialog" aria-modal="true" aria-label="Medicine alarm" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md h-[86vh] max-h-[740px] rounded-[2.5rem] overflow-hidden shadow-2xl alarm-flash-border flex flex-col justify-between">
-      <img id="alarmMedPhoto" src="" alt="" class="absolute inset-0 w-full h-full object-cover" />
-      <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/35 to-black/95"></div>
+  <div id="alarmOverlay" role="alertdialog" aria-modal="true" aria-label="Medicine alarm" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md h-[86vh] max-h-[740px] rounded-[2.25rem] overflow-hidden shadow-2xl alarm-flash-border flex flex-col justify-between" style="background: linear-gradient(180deg, #1B4332 0%, #0B1410 100%);">
+      <img id="alarmMedPhoto" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35" />
+      <div class="absolute inset-0 bg-gradient-to-b from-[#1B4332]/85 via-black/45 to-black/95"></div>
 
-      <div class="relative z-10 pt-10 px-6 text-center text-[#FBF9F5] space-y-2">
-        <span id="alarmIncomingBadge" class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest alarm-pulse" style="background-color:#C67B43;color:#FBF9F5;">
+      <div class="relative z-10 pt-9 px-6 text-center text-[#F6FBF8] space-y-2">
+        <span id="alarmIncomingBadge" class="inline-block px-4 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest alarm-pulse" style="background-color:#E63946;color:#F6FBF8;">
           Medicine Alarm
         </span>
-        <h2 id="alarmMedName" class="text-3xl sm:text-4xl font-black tracking-tight drop-shadow"></h2>
-        <p id="alarmMedMeta" class="text-sm font-bold text-[#D8E6DF]"></p>
-        <p id="alarmTuneNotice" class="text-xs font-semibold text-[#FBF9F5]/80"></p>
+
+        <!-- Concentric Pulsing Ring & Ringing Bell -->
+        <div class="py-2 flex items-center justify-center">
+          <div class="w-20 h-20 rounded-full flex items-center justify-center alarm-pulse" style="background: rgba(244, 162, 97, 0.22); border: 2px solid rgba(244, 162, 97, 0.65);">
+            <span class="mc-bell-shake text-4xl" aria-hidden="true">🔔</span>
+          </div>
+        </div>
+
+        <h2 id="alarmMedName" class="text-3xl sm:text-4xl font-extrabold tracking-tight drop-shadow"></h2>
+        <p id="alarmMedMeta" class="text-sm font-bold text-[#95D5B2]"></p>
+        <p id="alarmLiveClock" class="text-xs font-mono font-bold text-[#F4A261]"></p>
+        <p id="alarmTuneNotice" class="text-xs font-semibold text-[#F6FBF8]/80"></p>
       </div>
 
       <div class="relative z-10 p-6 space-y-4">
@@ -573,6 +1053,16 @@
       </div>
     </div>
   </div>
+
+  <!-- FOOTER WITH CAREGIVER SAFETY NOTE -->
+  <footer class="mt-auto border-t mc-glass-header">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-secondary);">
+      <div class="font-bold" style="color: var(--text-primary);">MediCall • Smart Medicine Reminder System</div>
+      <div id="caregiverSafetyNote" class="text-center sm:text-right">
+        Caregiver Safety Note: Always verify dosage and meal instructions against your clinician's prescription.
+      </div>
+    </div>
+  </footer>
 
   <script>
     /* =====================================================================
@@ -672,7 +1162,26 @@
         thActions: "Admin Actions",
         resetStatus: "Reset Taken",
         removeUser: "Remove",
-        noMedsYet: "No medicines added yet. Click Add Medicine to begin."
+        noMedsYet: "No medicines added yet. Click Add Medicine to begin.",
+        heroBadge: "Care & Timeliness",
+        heroHeadlineHtml: 'Every dose on <span style="background: linear-gradient(120deg, #2D6A4F, #40916C); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">time</span>, in your own language.',
+        heroSubcopy: "Reliable visual alerts, multilingual support in English, Marathi, and Hindi, and caregiver-ready medication schedules.",
+        chipMultilingual: "Multilingual",
+        chipLoudAlarms: "Loud Alarms",
+        chipCaregiverAlerts: "Caregiver Alerts",
+        howItWorksTag: "3-Step Routine",
+        howItWorksTitle: "How MediCall Works",
+        step1Title: "Add Medicine",
+        step1Desc: "Snap the strip photo, set dosage, meal rule, and schedule or countdown timer.",
+        step2Title: "Get a Loud Alarm",
+        step2Desc: "Full-screen incoming-call alert with admin-configured high-visibility chime or siren.",
+        step3Title: "Mark as Taken",
+        step3Desc: "Slide right on any card or alarm screen to log doses taken and keep routines on track.",
+        statTotal: "Total Medicines",
+        statTaken: "Taken Today",
+        statPending: "Pending",
+        statTimers: "Active Timers",
+        caregiverSafetyNote: "Caregiver Safety Note: Always verify dosage and meal instructions against your clinician's prescription."
       },
       mr: {
         brandTitle: "मेडीकॉल",
@@ -767,7 +1276,26 @@
         thActions: "ॲडमिन कृती",
         resetStatus: "स्थिती रीसेट",
         removeUser: "काढा",
-        noMedsYet: "अद्याप कोणतेही औषध जोडलेले नाही. नवीन औषध जोडण्यासाठी बटण दाबा."
+        noMedsYet: "अद्याप कोणतेही औषध जोडलेले नाही. नवीन औषध जोडण्यासाठी बटण दाबा.",
+        heroBadge: "काळजी आणि अचूक वेळ",
+        heroHeadlineHtml: 'प्रत्येक डोस <span style="background: linear-gradient(120deg, #2D6A4F, #40916C); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">वेळेवर</span>, तुमच्या स्वतःच्या भाषेत.',
+        heroSubcopy: "इंग्रजी, मराठी आणि हिंदी भाषेत स्पष्ट अलार्म, औषधांचे फोटो आणि वेळेवर सूचना.",
+        chipMultilingual: "बहुभाषिक",
+        chipLoudAlarms: "मोठे अलार्म",
+        chipCaregiverAlerts: "काळजीवाहू सूचना",
+        howItWorksTag: "३-सोपे टप्पे",
+        howItWorksTitle: "मेडीकॉल कसे कार्य करते",
+        step1Title: "औषध जोडा",
+        step1Desc: "औषधाचा फोटो, डोस, जेवणाची वेळ आणि अलार्म किंवा टायमर सेट करा.",
+        step2Title: "मोठा अलार्म मिळवा",
+        step2Desc: "वेळ होताच पूर्ण स्क्रीन अलार्म आणि प्रशासकाने ठरवलेला स्पष्ट आवाज वाजतो.",
+        step3Title: "घेतले म्हणून नोंदवा",
+        step3Desc: "कार्ड किंवा अलार्मवर उजवीकडे स्लाईड करून औषध घेतल्याची नोंद करा.",
+        statTotal: "एकूण औषधे",
+        statTaken: "आज घेतलेली",
+        statPending: "बाकी असलेली",
+        statTimers: "सक्रिय टायमर",
+        caregiverSafetyNote: "काळजीवाहू सुरक्षा सूचना: डोस आणि जेवणाची वेळ नेहमी डॉक्टरांच्या चिठ्ठीनुसार तपासा."
       },
       hi: {
         brandTitle: "मेडीकॉल",
@@ -862,7 +1390,26 @@
         thActions: "एडमिन कार्रवाई",
         resetStatus: "स्थिति रीसेट",
         removeUser: "हटाएं",
-        noMedsYet: "अभी तक कोई दवा नहीं जोड़ी गई है। दवा जोड़ने के लिए बटन दबाएं।"
+        noMedsYet: "अभी तक कोई दवा नहीं जोड़ी गई है। दवा जोड़ने के लिए बटन दबाएं।",
+        heroBadge: "देखभाल और समयबद्धता",
+        heroHeadlineHtml: 'हर खुराक <span style="background: linear-gradient(120deg, #2D6A4F, #40916C); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">समय पर</span>, अपनी ही भाषा में।',
+        heroSubcopy: "अंग्रेजी, मराठी और हिंदी में आसान अलार्म, दवा की फोटो और समय पर रिमाइंडर।",
+        chipMultilingual: "बहुभाषी",
+        chipLoudAlarms: "तेज अलार्म",
+        chipCaregiverAlerts: "देखभालकर्ता अलर्ट",
+        howItWorksTag: "3 आसान चरण",
+        howItWorksTitle: "मेडीकॉल कैसे काम करता है",
+        step1Title: "दवा जोड़ें",
+        step1Desc: "दवा की फोटो, खुराक, भोजन नियम और अलार्म या टाइमर सेट करें।",
+        step2Title: "तेज अलार्म पाएं",
+        step2Desc: "समय पर फुल-स्क्रीन अलार्म और एडमिन द्वारा तय स्पष्ट धुन बजती है।",
+        step3Title: "लिया गया दर्ज करें",
+        step3Desc: "कार्ड या अलार्म पर दाएं स्लाइड करके दवा लेने का रिकॉर्ड रखें।",
+        statTotal: "कुल दवाएं",
+        statTaken: "आज ली गई",
+        statPending: "बाकी",
+        statTimers: "सक्रिय टाइमर",
+        caregiverSafetyNote: "देखभालकर्ता सुरक्षा नोट: खुराक और भोजन समय हमेशा डॉक्टर के निर्देशानुसार जांचें।"
       }
     };
 
@@ -870,24 +1417,19 @@
        2. CLIENT SESSION + BACKEND REST API INTEGRATION
        ===================================================================== */
     function createMedicineSVG(title, accentHex) {
-      const safeTitle = String(title || "MEDICINE").slice(0, 18);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="650" viewBox="0 0 500 650">
         <defs>
           <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#14261E"/>
+            <stop offset="0%" stop-color="#1B4332"/>
             <stop offset="55%" stop-color="${accentHex}"/>
-            <stop offset="100%" stop-color="#A45A2A"/>
+            <stop offset="100%" stop-color="#40916C"/>
           </linearGradient>
         </defs>
         <rect width="500" height="650" fill="url(#g)"/>
-        <circle cx="250" cy="255" r="132" fill="rgba(251,249,245,0.09)" stroke="rgba(251,249,245,0.28)" stroke-width="2"/>
-        <circle cx="250" cy="255" r="98" fill="rgba(251,249,245,0.12)"/>
-        <g transform="translate(250,255) rotate(-26)">
-          <rect x="-64" y="-28" width="128" height="56" rx="28" fill="#FBF9F5"/>
-          <rect x="0" y="-28" width="64" height="56" rx="28" fill="#D8E6DF"/>
-        </g>
-        <rect x="115" y="415" width="270" height="54" rx="27" fill="rgba(251,249,245,0.14)" stroke="rgba(251,249,245,0.3)"/>
-        <text x="250" y="450" font-family="sans-serif" font-size="22" font-weight="bold" fill="#FBF9F5" text-anchor="middle">${safeTitle}</text>
+        <circle cx="250" cy="270" r="115" fill="rgba(246,251,248,0.16)" stroke="rgba(216,243,220,0.5)" stroke-width="3"/>
+        <rect x="195" y="235" width="110" height="52" rx="26" transform="rotate(-25 250 261)" fill="#F6FBF8"/>
+        <rect x="248" y="235" width="57" height="52" rx="26" transform="rotate(-25 250 261)" fill="#95D5B2"/>
+        <text x="250" y="445" font-family="sans-serif" font-size="26" font-weight="bold" fill="#F6FBF8" text-anchor="middle">${title}</text>
       </svg>`;
       return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
     }
@@ -895,8 +1437,40 @@
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
     const isTaken = (m) => !!m.taken && m.takenDate === todayStr();
-    function showToast(msg) { const el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 3500); }
-    window.addEventListener("unhandledrejection", (e) => { if (e.reason && e.reason.message) showToast(e.reason.message); });
+
+    function spawnConfettiBurst(originEl) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = originEl ? originEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 40, height: 40 };
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const colors = ["#2D6A4F", "#40916C", "#95D5B2", "#F4A261", "#E63946"];
+      for (let i = 0; i < 16; i++) {
+        const dot = document.createElement("span");
+        dot.className = "mc-confetti-piece";
+        const angle = (Math.PI * 2 * i) / 16;
+        const dist = 48 + (i % 4) * 18;
+        dot.style.left = `${cx}px`;
+        dot.style.top = `${cy}px`;
+        dot.style.backgroundColor = colors[i % colors.length];
+        dot.style.setProperty("--dx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--dy", `${Math.sin(angle) * dist - 28}px`);
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 900);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.setAttribute("role", "status");
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    window.addEventListener("unhandledrejection", (e) => {
+      if (e.reason && e.reason.message) showToast(e.reason.message);
+    });
 
     const SESSION_KEY = "medicall_session_v4";
     let sessionState = loadSession();
@@ -962,31 +1536,63 @@
       document.getElementById("themeText").textContent = isDark ? t("lightMode") : t("darkMode");
     }
 
+    function togglePasswordVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      if (btnEl) btnEl.textContent = isPwd ? "🙈" : "👁";
+    }
+
+    function stepCountdownMins(delta) {
+      const inp = document.getElementById("medTimerMinsInput");
+      if (!inp) return;
+      const cur = parseInt(inp.value || "0", 10) || 0;
+      inp.value = String(Math.max(0, Math.min(1440, cur + delta)));
+    }
+
     function applyLanguage() {
       const dict = I18N[sessionState.lang];
+      const langGroup = document.getElementById("langSwitcherGroup");
+      if (langGroup) langGroup.setAttribute("data-active-lang", sessionState.lang);
 
       ["en", "mr", "hi"].forEach(code => {
         const btn = document.getElementById(`lang-${code}`);
         if (!btn) return;
-        if (code === sessionState.lang) {
-          btn.style.backgroundColor = "#2D6A4F";
-          btn.style.color = "#FBF9F5";
-        } else {
-          btn.style.backgroundColor = "transparent";
-          btn.style.color = "var(--text-primary)";
-        }
+        btn.style.color = code === sessionState.lang ? "#F6FBF8" : "var(--text-primary)";
       });
 
       document.getElementById("brandTitle").textContent = dict.brandTitle;
       document.getElementById("brandSubtitle").textContent = dict.brandSubtitle;
       document.getElementById("themeText").textContent = sessionState.theme === "dark" ? dict.lightMode : dict.darkMode;
-      document.getElementById("testAlarmBtn").textContent = "🔔 " + dict.testAlarm;
+      document.getElementById("testAlarmLabel").textContent = dict.testAlarm;
       document.getElementById("logoutBtn").textContent = dict.logout;
       document.documentElement.lang = sessionState.lang;
 
+      document.getElementById("heroBadgeText").textContent = dict.heroBadge;
+      document.getElementById("heroHeadline").innerHTML = dict.heroHeadlineHtml;
+      document.getElementById("heroSubcopy").textContent = dict.heroSubcopy;
+      document.getElementById("chipMultilingual").textContent = dict.chipMultilingual;
+      document.getElementById("chipLoudAlarms").textContent = dict.chipLoudAlarms;
+      document.getElementById("chipCaregiverAlerts").textContent = dict.chipCaregiverAlerts;
+      document.getElementById("howItWorksTag").textContent = dict.howItWorksTag;
+      document.getElementById("howItWorksTitle").textContent = dict.howItWorksTitle;
+      document.getElementById("step1Title").textContent = dict.step1Title;
+      document.getElementById("step1Desc").textContent = dict.step1Desc;
+      document.getElementById("step2Title").textContent = dict.step2Title;
+      document.getElementById("step2Desc").textContent = dict.step2Desc;
+      document.getElementById("step3Title").textContent = dict.step3Title;
+      document.getElementById("step3Desc").textContent = dict.step3Desc;
+      document.getElementById("caregiverSafetyNote").textContent = dict.caregiverSafetyNote;
+
+      document.getElementById("statTotalLabel").textContent = dict.statTotal;
+      document.getElementById("statTakenLabel").textContent = dict.statTaken;
+      document.getElementById("statPendingLabel").textContent = dict.statPending;
+      document.getElementById("statTimersLabel").textContent = dict.statTimers;
+
       document.getElementById("tab-login").textContent = dict.tabLogin;
       document.getElementById("tab-register").textContent = dict.tabRegister;
-      document.getElementById("tab-admin").textContent = dict.tabAdmin;
+      document.getElementById("tabAdminLabel").textContent = dict.tabAdmin;
 
       document.getElementById("lblLoginId").textContent = dict.emailOrPhone;
       document.getElementById("lblLoginPass").textContent = dict.password;
@@ -1035,7 +1641,7 @@
       document.getElementById("adminRoleBadge").textContent = dict.adminRole;
       document.getElementById("adminPanelTitle").textContent = dict.adminTitle;
       document.getElementById("adminPanelSubtitle").textContent = dict.adminSubtitle;
-      document.getElementById("btnExportCSV").textContent = dict.exportData;
+      document.getElementById("btnExportCSVText").textContent = dict.exportData;
       document.getElementById("adminTuneTitle").textContent = dict.adminTuneTitle;
       document.getElementById("adminOnlyTag").textContent = dict.adminOnly;
       document.getElementById("adminTuneDesc").textContent = dict.adminTuneDesc;
@@ -1063,7 +1669,7 @@
         const btn = document.getElementById(`tab-${name}`);
         if (name === tab) {
           btn.style.backgroundColor = "#2D6A4F";
-          btn.style.color = "#FBF9F5";
+          btn.style.color = "#F6FBF8";
         } else {
           btn.style.backgroundColor = "transparent";
           btn.style.color = "var(--text-primary)";
@@ -1183,7 +1789,6 @@
 
       if (!sessionState.auth) {
         authSec.classList.remove("hidden");
-        authSec.classList.add("grid");
         patientSec.classList.add("hidden");
         adminSec.classList.add("hidden");
         logoutBtn.classList.add("hidden");
@@ -1193,7 +1798,6 @@
       }
 
       authSec.classList.add("hidden");
-      authSec.classList.remove("grid");
       logoutBtn.classList.remove("hidden");
       testBtn.classList.remove("hidden");
 
@@ -1222,77 +1826,101 @@
         .replace("{meal}", localizedMeal);
       document.getElementById("currentFixedTuneLabel").textContent = dict.tunes[adminConfig.fixedTune];
 
+      const meds = user.medicines || [];
+      const takenCount = meds.filter(m => isTaken(m)).length;
+      const pendingCount = Math.max(0, meds.length - takenCount);
+      const activeTimersCount = meds.filter(m => m.timerEnd && m.timerEnd > Date.now()).length;
+
+      document.getElementById("statTotalVal").textContent = String(meds.length);
+      document.getElementById("statTakenVal").textContent = String(takenCount);
+      document.getElementById("statPendingVal").textContent = String(pendingCount);
+      document.getElementById("statTimersVal").textContent = String(activeTimersCount);
+      document.getElementById("doseProgressLabel").textContent = `${takenCount}/${meds.length}`;
+
+      const circle = document.getElementById("doseProgressCircle");
+      if (circle) {
+        const circumference = 2 * Math.PI * 26;
+        const ratio = meds.length > 0 ? takenCount / meds.length : 0;
+        circle.style.strokeDashoffset = String(circumference * (1 - ratio));
+      }
+
       const grid = document.getElementById("medicineGrid");
       grid.innerHTML = "";
 
-      if (!user.medicines || user.medicines.length === 0) {
-        grid.innerHTML = `<div class="col-span-full surface-panel rounded-[2rem] p-12 text-center text-sm font-bold anim-bento" style="color:var(--text-secondary);">${dict.noMedsYet}</div>`;
+      if (meds.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full surface-panel rounded-3xl p-10 text-center space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-2xl sage-pill flex items-center justify-center text-3xl" aria-hidden="true">💊</div>
+            <p class="text-sm font-bold" style="color:var(--text-secondary);">${dict.noMedsYet}</p>
+            <button type="button" onclick="openMedicineModal()" class="px-5 py-2.5 rounded-xl text-xs font-bold btn-forest">+ ${dict.addMedicine}</button>
+          </div>`;
         return;
       }
 
-      user.medicines.forEach((med, idx) => {
+      meds.forEach((med, idx) => {
         const schedules = med.schedules && med.schedules.length ? med.schedules : ["morning"];
         const activeKey = schedules[med.activeScheduleIdx % schedules.length];
         const localizedSchedules = schedules.map(s => dict.schedules[s] || s).join(" • ");
         const localizedActiveSched = dict.schedules[activeKey] || activeKey;
         const localizedMedDose = dict.doses[med.dose] || med.dose;
         const localizedMedMeal = med.meal === "before" ? dict.beforeMeal : dict.afterMeal;
+        const medIsTaken = isTaken(med);
 
         let timerBadge = "";
         if (med.timerEnd && med.timerEnd > Date.now()) {
           const secs = Math.max(0, Math.ceil((med.timerEnd - Date.now()) / 1000));
           const mins = Math.floor(secs / 60);
           const rem = secs % 60;
-          timerBadge = `<span data-timer="${med.id}" class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color:#A45A2A;color:#FBF9F5;">⏱ ${dict.timerLeft}: ${mins}:${String(rem).padStart(2, "0")}</span>`;
+          timerBadge = `<span data-timer="${med.id}" class="px-2.5 py-1 rounded-full text-xs font-bold" style="background-color:#D97724;color:#1B263B;">⏱ ${dict.timerLeft}: ${mins}:${String(rem).padStart(2, "0")}</span>`;
         }
 
         const card = document.createElement("div");
-        card.className = "med-card anim-bento relative h-[500px] rounded-[2.2rem] overflow-hidden shadow-xl flex flex-col justify-between border";
+        card.className = `mc-card-anim relative h-[510px] rounded-[2rem] overflow-hidden shadow-xl flex flex-col justify-between border transition-all duration-200 hover:-translate-y-1 ${idx === 0 ? "mc-nudge-hint" : ""}`;
         card.style.borderColor = "var(--border-subtle)";
-        card.style.animationDelay = `${Math.min(idx * 65, 320)}ms`;
+        card.style.animationDelay = `${Math.min(idx * 70, 350)}ms`;
 
         card.innerHTML = `
-          <img src="${esc(med.photo)}" alt="${esc(med.name)}" class="med-card-img absolute inset-0 w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black/95"></div>
+          <img src="${esc(med.photo)}" alt="${esc(med.name)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-b from-black/80 via-black/30 to-black/92"></div>
 
-          <div class="relative z-10 p-5 text-[#FBF9F5]">
+          <div class="relative z-10 p-5 text-[#F6FBF8]">
             <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="px-3.5 py-1 rounded-full text-xs font-extrabold shadow" style="background-color:${isTaken(med) ? "#2D6A4F" : "#A45A2A"};color:#FBF9F5;">
-                ${isTaken(med) ? dict.takenDone : dict.pendingStatus}
+              <span class="px-3 py-1 rounded-full text-xs font-extrabold" style="background-color:${medIsTaken ? "#2D6A4F" : "#D97724"};color:${medIsTaken ? "#F6FBF8" : "#1B263B"};">
+                ${medIsTaken ? dict.takenDone : dict.pendingStatus}
               </span>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="triggerMedicineAlarm('${esc(med.id)}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 transition">
+                <button type="button" onclick="triggerMedicineAlarm('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
                   🔔 ${dict.ringNow}
                 </button>
-                <button type="button" onclick="openMedicineModal('${esc(med.id)}')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/15 transition">
+                <button type="button" onclick="openMedicineModal('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white/20 hover:bg-white/30 backdrop-blur">
                   ${dict.editBtn}
                 </button>
-                <button type="button" aria-label="Delete ${esc(med.name)}" onclick="deleteMedicine('${esc(med.id)}')" class="w-8 h-8 rounded-full text-xs font-bold bg-red-500/75 hover:bg-red-500 flex items-center justify-center transition">
+                <button type="button" aria-label="Delete ${esc(med.name)}" onclick="deleteMedicine('${esc(med.id)}')" class="mc-compact-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#E63946]/80 hover:bg-[#E63946] text-white">
                   ✕
                 </button>
               </div>
             </div>
 
             <div class="text-center mt-2">
-              <h3 class="text-2xl font-black tracking-tight drop-shadow">${esc(med.name)}</h3>
-              <p class="text-xs font-bold text-[#D8E6DF] mt-1">${esc(localizedMedDose)} • ${localizedMedMeal}</p>
-              <div class="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
-                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-black/45 backdrop-blur-md border border-white/20">
+              <h3 class="text-2xl font-extrabold tracking-tight drop-shadow">${esc(med.name)}</h3>
+              <p class="text-xs font-bold text-[#95D5B2] mt-1">${esc(localizedMedDose)} • ${localizedMedMeal}</p>
+              <div class="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-black/50 backdrop-blur border border-white/20">
                   ⏰ ${dict.alarmAt}: ${med.alarmTime}
                 </span>
                 ${timerBadge}
               </div>
-              <p class="text-[11px] font-semibold text-[#FBF9F5]/85 mt-2">${esc(localizedSchedules)}</p>
+              <p class="text-[11px] font-semibold text-[#F6FBF8]/85 mt-1.5">${esc(localizedSchedules)}</p>
             </div>
           </div>
 
           <div class="relative z-10 p-5">
             <div class="slide-track" id="track-${med.id}">
               <div class="absolute inset-0 flex items-center justify-between px-5 pointer-events-none text-xs font-extrabold">
-                <span style="color:var(--caramel-text);">◀ ${dict.scheduleLabel}: ${localizedActiveSched}</span>
-                <span style="color:var(--green-text);">${isTaken(med) ? dict.takenDone : dict.takenLabel} ▶</span>
+                <span style="color:#2563EB;">◀ ${dict.scheduleLabel}: ${localizedActiveSched}</span>
+                <span style="color:#2D6A4F;">${medIsTaken ? dict.takenDone : dict.takenLabel} ▶</span>
               </div>
-              <div class="slide-knob" id="knob-${med.id}" style="transform: translateX(-50%); background-color:${isTaken(med) ? "#2D6A4F" : "#A45A2A"};">
+              <div class="slide-knob" id="knob-${med.id}" style="transform: translateX(-50%); background-color:${medIsTaken ? "#2D6A4F" : "#D97724"}; color:${medIsTaken ? "#F6FBF8" : "#1B263B"};">
                 💊
               </div>
             </div>
@@ -1300,11 +1928,15 @@
         `;
 
         grid.appendChild(card);
+        const knobNode = document.getElementById(`knob-${med.id}`);
         attachSlideGesture(
           document.getElementById(`track-${med.id}`),
-          document.getElementById(`knob-${med.id}`),
+          knobNode,
           () => cycleMedicineSchedule(med.id),
-          () => toggleMedicineTaken(med.id)
+          () => {
+            if (!medIsTaken) spawnConfettiBurst(knobNode);
+            toggleMedicineTaken(med.id);
+          }
         );
       });
     }
@@ -1472,19 +2104,19 @@
       document.querySelectorAll(".med-dose-chip").forEach(btn => {
         const active = btn.getAttribute("data-dose") === currentDose;
         btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        btn.style.color = active ? "#FBF9F5" : "var(--text-primary)";
+        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
         btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
       });
 
       const bBefore = document.getElementById("medMealBefore");
       const bAfter = document.getElementById("medMealAfter");
-      bBefore.style.backgroundColor = selectedMedMeal === "before" ? "#A45A2A" : "var(--bg-main)";
-      bBefore.style.color = selectedMedMeal === "before" ? "#FBF9F5" : "var(--text-primary)";
-      bBefore.style.borderColor = selectedMedMeal === "before" ? "#A45A2A" : "var(--border-subtle)";
+      bBefore.style.backgroundColor = selectedMedMeal === "before" ? "#D97724" : "var(--bg-main)";
+      bBefore.style.color = selectedMedMeal === "before" ? "#1B263B" : "var(--text-primary)";
+      bBefore.style.borderColor = selectedMedMeal === "before" ? "#D97724" : "var(--border-subtle)";
 
-      bAfter.style.backgroundColor = selectedMedMeal === "after" ? "#A45A2A" : "var(--bg-main)";
-      bAfter.style.color = selectedMedMeal === "after" ? "#FBF9F5" : "var(--text-primary)";
-      bAfter.style.borderColor = selectedMedMeal === "after" ? "#A45A2A" : "var(--border-subtle)";
+      bAfter.style.backgroundColor = selectedMedMeal === "after" ? "#D97724" : "var(--bg-main)";
+      bAfter.style.color = selectedMedMeal === "after" ? "#1B263B" : "var(--text-primary)";
+      bAfter.style.borderColor = selectedMedMeal === "after" ? "#D97724" : "var(--border-subtle)";
 
       const container = document.getElementById("scheduleCheckboxes");
       container.innerHTML = "";
@@ -1493,9 +2125,9 @@
         const chip = document.createElement("button");
         chip.type = "button";
         chip.textContent = (active ? "✓ " : "") + dict.schedules[key];
-        chip.className = "px-3.5 py-2 rounded-full text-xs font-bold border transition";
+        chip.className = "px-3.5 py-2 rounded-xl text-xs font-bold border transition";
         chip.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        chip.style.color = active ? "#FBF9F5" : "var(--text-primary)";
+        chip.style.color = active ? "#F6FBF8" : "var(--text-primary)";
         chip.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
         chip.onclick = () => toggleMedScheduleOption(key);
         container.appendChild(chip);
@@ -1583,7 +2215,7 @@
         btn.type = "button";
         btn.className = "w-full p-3 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition";
         btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        btn.style.color = active ? "#FBF9F5" : "var(--text-primary)";
+        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
         btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
         btn.innerHTML = `<span>${dict.tunes[tuneKey]}</span><span>${active ? "✓" : ""}</span>`;
         btn.onclick = async () => {
@@ -1615,10 +2247,10 @@
           <td class="py-3.5 px-2 align-top">
             <div class="font-extrabold text-sm">${esc(u.name)}</div>
             <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
-            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--accent-caramel);">${esc(u.caregiver)}</div>` : ""}
+            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--caramel-text);">${esc(u.caregiver)}</div>` : ""}
           </td>
           <td class="py-3.5 px-2 align-top">
-            <span class="inline-block px-2.5 py-1 rounded-full sage-pill font-bold">${esc(doseTxt)}</span>
+            <span class="inline-block px-2.5 py-1 rounded-lg sage-pill font-bold">${esc(doseTxt)}</span>
             <div class="mt-1 font-semibold" style="color:var(--text-secondary);">${mealTxt}</div>
           </td>
           <td class="py-3.5 px-2 align-top max-w-xs">
@@ -1628,10 +2260,10 @@
             ${u.lastLogin ? esc(new Date(u.lastLogin).toLocaleString()) : "—"}
           </td>
           <td class="py-3.5 px-2 align-top space-x-1.5">
-            <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="px-2.5 py-1.5 rounded-xl font-bold btn-forest">
+            <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold btn-forest">
               ${dict.resetStatus}
             </button>
-            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="px-2.5 py-1.5 rounded-xl font-bold bg-red-600 text-white">${dict.removeUser}</button>` : ""}
+            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold bg-[#E63946] text-white">${dict.removeUser}</button>` : ""}
           </td>
         `;
         tbody.appendChild(tr);
@@ -1772,6 +2404,7 @@
       document.getElementById("alarmMedPhoto").src = med.photo;
       document.getElementById("alarmMedName").textContent = med.name;
       document.getElementById("alarmMedMeta").textContent = `${localizedDose} • ${localizedMeal}`;
+      document.getElementById("alarmLiveClock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       document.getElementById("alarmTuneNotice").textContent =
         `${dict.fixedAlarmTune} ${dict.tunes[adminConfig.fixedTune]}`;
 
@@ -1784,6 +2417,7 @@
       document.getElementById("alarmOverlay").classList.add("hidden");
       if (activeAlarmMed && activeAlarmMed.id !== "test_med" && currentUserData) {
         if (markAsTaken) {
+          spawnConfettiBurst(document.getElementById("alarmSlideKnob"));
           await toggleMedicineTaken(activeAlarmMed.id, true);
         } else {
           const snoozeEnd = Date.now() + 5 * 60 * 1000;
@@ -1800,13 +2434,18 @@
     }
 
     /* =====================================================================
-       10. LIVE CLOCK & SCHEDULER LOOP
+       10. LIVE CLOCK, SCROLL REVEAL & SCHEDULER LOOP
        ===================================================================== */
     setInterval(() => {
       const now = new Date();
+      const formattedTime = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       const clockEl = document.getElementById("activeClockDisplay");
       if (clockEl) {
-        clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        clockEl.textContent = formattedTime;
+      }
+      const alarmClockEl = document.getElementById("alarmLiveClock");
+      if (alarmClockEl && activeAlarmMed) {
+        alarmClockEl.textContent = formattedTime;
       }
 
       if (!currentUserData) return;
@@ -1847,12 +2486,30 @@
       }
     }, 1000);
 
+    function initScrollReveal() {
+      const items = document.querySelectorAll(".mc-reveal");
+      if (!("IntersectionObserver" in window)) {
+        items.forEach(el => el.classList.add("is-visible"));
+        return;
+      }
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      items.forEach(el => obs.observe(el));
+    }
+
     /* =====================================================================
        11. BOOTSTRAP SESSION FROM BACKEND SERVER
        ===================================================================== */
     async function bootstrapApp() {
       applyTheme();
       applyLanguage();
+      initScrollReveal();
       attachSlideGesture(
         document.getElementById("alarmSlideTrack"),
         document.getElementById("alarmSlideKnob"),
