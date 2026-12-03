@@ -23,7 +23,7 @@
 
   <style>
     /* =====================================================================
-       DESIGN SYSTEM TOKENS (LIGHT & DARK MODE)
+       VARIABLES
        ===================================================================== */
     :root {
       --mc-primary: #2D6A4F;
@@ -53,29 +53,50 @@
       --shadow-elevated: 0 22px 44px -10px rgba(27, 67, 50, 0.2), 0 8px 18px -6px rgba(27, 38, 59, 0.08);
       --glass-bg: rgba(246, 251, 248, 0.78);
       --glass-border: rgba(45, 106, 79, 0.16);
+      --bg-photo: none;
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    html.dark {
-      --bg-main: #0B1410;
-      --bg-surface: rgba(16, 30, 24, 0.88);
-      --bg-card: #152820;
-      --bg-sage: #1E3A2E;
-      --text-primary: #F0F7F4;
-      --text-secondary: #A7C4B5;
-      --accent-green: #40916C;
-      --accent-green-dark: #52B788;
-      --accent-caramel: #F4A261;
-      --accent-caramel-dark: #E08E45;
-      --caramel-text: #F4A261;
-      --green-text: #95D5B2;
-      --border-subtle: rgba(149, 213, 178, 0.18);
-      --shadow-soft: 0 14px 32px -8px rgba(0, 0, 0, 0.55);
-      --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.72);
-      --glass-bg: rgba(11, 20, 16, 0.78);
-      --glass-border: rgba(149, 213, 178, 0.16);
+    html.dark,
+    html[data-theme="dark"] {
+      --bg-main: #071712;
+      --bg-surface: rgba(16, 46, 36, 0.78);
+      --bg-card: #0E2920;
+      --bg-sage: #163B2E;
+      --text-primary: #ECfdf5;
+      --text-secondary: #A7F3D0;
+      --accent-green: #22C55E;
+      --accent-green-dark: #4ADE80;
+      --accent-caramel: #F59E0B;
+      --accent-caramel-dark: #D97706;
+      --caramel-text: #F59E0B;
+      --green-text: #4ADE80;
+      --border-subtle: rgba(74, 222, 128, 0.2);
+      --shadow-soft: 0 14px 32px -8px rgba(0, 0, 0, 0.58);
+      --shadow-elevated: 0 24px 48px -12px rgba(0, 0, 0, 0.76);
+      --glass-bg: rgba(7, 23, 18, 0.8);
+      --glass-border: rgba(74, 222, 128, 0.18);
     }
 
+    html[data-theme="light"] {
+      --bg-main: #F3FBF6;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-card: #EBF5EE;
+      --bg-sage: #D8F3DC;
+      --text-primary: #0F2A20;
+      --text-secondary: #35594A;
+      --accent-green: #2D6A4F;
+      --accent-green-dark: #1B4332;
+      --accent-caramel: #D97724;
+      --accent-caramel-dark: #B45309;
+      --caramel-text: #B45309;
+      --green-text: #1B4332;
+      --border-subtle: rgba(45, 106, 79, 0.18);
+    }
+
+    /* =====================================================================
+       BASE
+       ===================================================================== */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -93,22 +114,38 @@
       margin: 0;
       overflow-x: hidden;
       background-image:
-        radial-gradient(circle at 12% 10%, rgba(149, 213, 178, 0.18), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(64, 145, 108, 0.12), transparent 40%);
+        radial-gradient(circle at 14% 12%, rgba(74, 222, 128, 0.14), transparent 38%),
+        radial-gradient(circle at 86% 20%, rgba(34, 197, 94, 0.12), transparent 44%),
+        linear-gradient(180deg, rgba(7, 23, 18, 0.04), transparent);
     }
 
-    html.dark body {
+    html.dark body,
+    html[data-theme="dark"] body {
       background-image:
-        radial-gradient(circle at 14% 12%, rgba(45, 106, 79, 0.22), transparent 38%),
-        radial-gradient(circle at 86% 20%, rgba(64, 145, 108, 0.12), transparent 42%);
+        radial-gradient(circle at 18% 14%, rgba(34, 197, 94, 0.2), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(74, 222, 128, 0.12), transparent 45%),
+        linear-gradient(180deg, #071712 0%, #0E2920 100%);
     }
 
     h1, h2, h3, h4, .mc-heading {
       font-family: 'Poppins', 'Noto Sans Devanagari', system-ui, sans-serif;
     }
 
+    button, [role="button"], input, select {
+      min-height: 44px;
+    }
+
+    .mc-lang-btn, .mc-compact-btn {
+      min-height: 36px;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--mc-amber);
+      outline-offset: 2px;
+    }
+
     /* =====================================================================
-       SURFACES, GLASSMORPHISM & BUTTONS (BEM-INSPIRED CLASSES)
+       LAYOUT
        ===================================================================== */
     .mc-glass-header {
       background: var(--glass-bg);
@@ -117,6 +154,15 @@
       border-bottom: 1px solid var(--glass-border);
     }
 
+    .mc-backdrop-layer {
+      background-image: var(--bg-photo);
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* =====================================================================
+       COMPONENTS
+       ===================================================================== */
     .surface-panel {
       background-color: var(--bg-surface);
       backdrop-filter: blur(14px);
@@ -176,7 +222,6 @@
       box-shadow: 0 0 0 4px rgba(45, 106, 79, 0.18);
     }
 
-    /* Animated sliding pill for language switcher */
     .mc-lang-group {
       position: relative;
       display: inline-grid;
@@ -221,7 +266,100 @@
       white-space: nowrap;
     }
 
-    /* Bell hover ring & test alarm pulse */
+    .slide-track {
+      position: relative;
+      height: 64px;
+      border-radius: 9999px;
+      background: rgba(246, 251, 248, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(45, 106, 79, 0.35);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    html.dark .slide-track,
+    html[data-theme="dark"] .slide-track {
+      background: rgba(7, 23, 18, 0.92);
+      border-color: rgba(149, 213, 178, 0.32);
+    }
+
+    .slide-knob {
+      position: absolute;
+      top: 5px;
+      left: 50%;
+      width: 52px;
+      height: 52px;
+      border-radius: 9999px;
+      background: var(--mc-primary);
+      color: #F6FBF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+      transition: transform 0.24s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
+    }
+
+    .slide-knob.dragging {
+      cursor: grabbing;
+      transition: none;
+      animation: none;
+    }
+
+    .mc-confetti-piece {
+      position: fixed;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 90;
+      animation: confettiPop 0.85s var(--ease-smooth) forwards;
+    }
+
+    .mc-wave-bar {
+      width: 4px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--mc-primary);
+      animation: waveformBar 0.7s ease-in-out infinite;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 80;
+      max-width: 90vw;
+      background: var(--mc-primary-deep);
+      color: #F6FBF8;
+      border: 1px solid var(--mc-mint);
+      padding: 12px 20px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-elevated);
+      animation: cardFadeUp 0.25s var(--ease-smooth);
+    }
+
+    /* =====================================================================
+       VIEWS
+       ===================================================================== */
+    .alarm-pulse {
+      animation: pulseRing 1.4s infinite;
+    }
+
+    .alarm-flash-border {
+      border: 5px solid var(--mc-alarm-red);
+      animation: screenFlash 0.95s infinite;
+    }
+
+    /* =====================================================================
+       AMBIENT ANIMATIONS
+       ===================================================================== */
     @keyframes bellRing {
       0%, 100% { transform: rotate(0deg); }
       15% { transform: rotate(16deg); }
@@ -231,14 +369,6 @@
       75% { transform: rotate(4deg); }
     }
 
-    .mc-bell-hover:hover .mc-bell-icon,
-    .mc-bell-shake {
-      display: inline-block;
-      transform-origin: top center;
-      animation: bellRing 0.85s var(--ease-smooth) infinite;
-    }
-
-    /* Floating medicine elements & ECG pulse */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       50% { transform: translateY(-10px) rotate(4deg); }
@@ -287,6 +417,30 @@
       50% { transform: scaleY(1); }
     }
 
+    @keyframes mcFabPulse {
+      0% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(45, 106, 79, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0); }
+    }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.65); }
+      70% { box-shadow: 0 0 0 24px rgba(230, 57, 70, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
+    }
+
+    @keyframes screenFlash {
+      0%, 100% { border-color: var(--mc-alarm-red); box-shadow: inset 0 0 48px rgba(230, 57, 70, 0.28); }
+      50% { border-color: var(--mc-amber); box-shadow: inset 0 0 24px rgba(244, 162, 97, 0.16); }
+    }
+
+    .mc-bell-hover:hover .mc-bell-icon,
+    .mc-bell-shake {
+      display: inline-block;
+      transform-origin: top center;
+      animation: bellRing 0.85s var(--ease-smooth) infinite;
+    }
+
     .mc-float-1 { animation: floatSlow 7s var(--ease-smooth) infinite; }
     .mc-float-2 { animation: floatAlt 8.5s var(--ease-smooth) 1.2s infinite; }
     .mc-float-3 { animation: floatSlow 9.5s var(--ease-smooth) 2.1s infinite; }
@@ -311,13 +465,10 @@
       animation: mcFabPulse 2.4s infinite;
     }
 
-    @keyframes mcFabPulse {
-      0% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.5); }
-      70% { box-shadow: 0 0 0 14px rgba(45, 106, 79, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(45, 106, 79, 0); }
+    .mc-nudge-hint .slide-knob {
+      animation: cardNudgeHint 1.6s var(--ease-smooth) 0.4s 1;
     }
 
-    /* Scroll reveal */
     .mc-reveal {
       opacity: 0;
       transform: translateY(18px);
@@ -328,122 +479,9 @@
       transform: translateY(0);
     }
 
-    /* Slideable Call Pill Track */
-    .slide-track {
-      position: relative;
-      height: 64px;
-      border-radius: 9999px;
-      background: rgba(246, 251, 248, 0.94);
-      backdrop-filter: blur(12px);
-      border: 1.5px solid rgba(45, 106, 79, 0.35);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
-      user-select: none;
-      touch-action: none;
-      overflow: hidden;
-    }
-
-    html.dark .slide-track {
-      background: rgba(11, 20, 16, 0.92);
-      border-color: rgba(149, 213, 178, 0.32);
-    }
-
-    .slide-knob {
-      position: absolute;
-      top: 5px;
-      left: 50%;
-      width: 52px;
-      height: 52px;
-      border-radius: 9999px;
-      background: var(--mc-primary);
-      color: #F6FBF8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: grab;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      z-index: 10;
-      transition: transform 0.24s var(--ease-smooth), background-color 0.22s var(--ease-smooth);
-    }
-
-    .mc-nudge-hint .slide-knob {
-      animation: cardNudgeHint 1.6s var(--ease-smooth) 0.4s 1;
-    }
-
-    .slide-knob.dragging {
-      cursor: grabbing;
-      transition: none;
-      animation: none;
-    }
-
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0.65); }
-      70% { box-shadow: 0 0 0 24px rgba(230, 57, 70, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(230, 57, 70, 0); }
-    }
-
-    .alarm-pulse {
-      animation: pulseRing 1.4s infinite;
-    }
-
-    @keyframes screenFlash {
-      0%, 100% { border-color: var(--mc-alarm-red); box-shadow: inset 0 0 48px rgba(230, 57, 70, 0.28); }
-      50% { border-color: var(--mc-amber); box-shadow: inset 0 0 24px rgba(244, 162, 97, 0.16); }
-    }
-
-    .alarm-flash-border {
-      border: 5px solid var(--mc-alarm-red);
-      animation: screenFlash 0.95s infinite;
-    }
-
-    .mc-confetti-piece {
-      position: fixed;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      pointer-events: none;
-      z-index: 90;
-      animation: confettiPop 0.85s var(--ease-smooth) forwards;
-    }
-
-    .mc-wave-bar {
-      width: 4px;
-      height: 18px;
-      border-radius: 999px;
-      background: var(--mc-primary);
-      animation: waveformBar 0.7s ease-in-out infinite;
-    }
-
-    /* Touch target & accessibility focus ring */
-    button, [role="button"], input, select {
-      min-height: 44px;
-    }
-    .mc-lang-btn, .mc-compact-btn {
-      min-height: 36px;
-    }
-
-    :focus-visible {
-      outline: 3px solid var(--mc-amber);
-      outline-offset: 2px;
-    }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
-      z-index: 80;
-      max-width: 90vw;
-      background: var(--mc-primary-deep);
-      color: #F6FBF8;
-      border: 1px solid var(--mc-mint);
-      padding: 12px 20px;
-      border-radius: 16px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: var(--shadow-elevated);
-      animation: cardFadeUp 0.25s var(--ease-smooth);
-    }
-
+    /* =====================================================================
+       RESPONSIVE
+       ===================================================================== */
     @media (max-width: 639px) {
       .mc-mobile-bottom-bar {
         position: fixed;
@@ -490,7 +528,6 @@
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="px-3.5 py-2 rounded-full flex items-center gap-2 shadow-sm" style="background: linear-gradient(135deg, #2D6A4F 0%, #40916C 100%); color: #F6FBF8;">
-          <!-- Inline Capsule SVG Logo -->
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="3" y="7" width="18" height="10" rx="5" transform="rotate(-25 12 12)" stroke="#F6FBF8" stroke-width="2" fill="rgba(216,243,220,0.22)"/>
             <line x1="9.5" y1="8.2" x2="14.5" y2="15.8" stroke="#F6FBF8" stroke-width="2"/>
@@ -529,17 +566,17 @@
     </div>
   </header>
 
-  <!-- AUTHENTICATION & HERO VIEW -->
-  <main id="authSection" class="flex-1 relative">
-    <!-- Soft Animated Gradient Blobs & Floating Pill Backdrop -->
+  <!-- ================= LANDING & LOGIN PANEL ================= -->
+  <main id="authSection" class="flex-1 relative mc-backdrop-layer">
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       <div class="mc-blob absolute -top-20 -left-20 w-80 h-80 rounded-full blur-3xl opacity-30" style="background: #95D5B2;"></div>
       <div class="mc-blob absolute top-1/3 right-0 w-96 h-96 rounded-full blur-3xl opacity-20" style="background: #40916C; animation-delay: -4s;"></div>
-      <svg class="absolute inset-0 w-full h-full opacity-[0.06]" xmlns="http://www.w3.org/2000/svg">
+      <svg class="absolute inset-0 w-full h-full opacity-[0.14]" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <pattern id="mcPillPattern" width="90" height="90" patternUnits="userSpaceOnUse">
+          <pattern id="mcPillPattern" width="96" height="96" patternUnits="userSpaceOnUse">
             <rect x="14" y="18" width="24" height="11" rx="5.5" transform="rotate(-22 26 23)" fill="#2D6A4F"/>
-            <circle cx="66" cy="58" r="6" fill="#40916C"/>
+            <path d="M68 18v12M62 24h12" stroke="#40916C" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="66" cy="62" r="6" fill="#95D5B2"/>
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#mcPillPattern)"/>
@@ -590,7 +627,6 @@
               </linearGradient>
             </defs>
 
-            <!-- Smartphone Frame -->
             <g class="mc-float-1">
               <rect x="235" y="18" width="170" height="196" rx="24" fill="url(#mcPhoneGrad)" stroke="#95D5B2" stroke-width="2.5"/>
               <rect x="247" y="34" width="146" height="164" rx="16" fill="#F6FBF8"/>
@@ -599,38 +635,32 @@
               <path d="M277 79h10M282 74v10" stroke="#F6FBF8" stroke-width="2.5" stroke-linecap="round"/>
               <rect x="303" y="67" width="64" height="8" rx="4" fill="#1B4332"/>
               <rect x="303" y="81" width="44" height="6" rx="3" fill="#40916C"/>
-              <!-- Ringing Bell Inside Card -->
               <path d="M320 132a12 12 0 0 1 24 0c0 9 4 13 6 15H314c2-2 6-6 6-15Z" fill="#F4A261" stroke="#1B263B" stroke-width="1.5"/>
               <circle cx="332" cy="151" r="3" fill="#E63946"/>
               <rect x="272" y="166" width="120" height="20" rx="10" fill="#2D6A4F"/>
               <text x="332" y="179" font-size="9" font-weight="700" fill="#F6FBF8" text-anchor="middle">08:00 AM • DOSE</text>
             </g>
 
-            <!-- Floating Capsule -->
             <g class="mc-float-2">
               <rect x="70" y="42" width="76" height="28" rx="14" transform="rotate(-24 108 56)" fill="url(#mcCapGrad)" stroke="#1B4332" stroke-width="2"/>
               <line x1="104" y1="42" x2="112" y2="70" transform="rotate(-24 108 56)" stroke="#1B4332" stroke-width="2"/>
             </g>
 
-            <!-- Floating Tablet & Pill Bottle -->
             <g class="mc-float-3">
               <circle cx="115" cy="156" r="22" fill="#D8F3DC" stroke="#2D6A4F" stroke-width="2.5"/>
               <path d="M104 156h22M115 145v22" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round"/>
-              <!-- Pill bottle right -->
               <rect x="488" y="64" width="54" height="72" rx="10" fill="#FFFFFF" stroke="#2D6A4F" stroke-width="2.5"/>
               <rect x="484" y="52" width="62" height="15" rx="5" fill="#40916C"/>
               <rect x="498" y="84" width="34" height="32" rx="6" fill="#D8F3DC"/>
               <path d="M515 92v16M507 100h16" stroke="#2D6A4F" stroke-width="2.5" stroke-linecap="round"/>
             </g>
 
-            <!-- Syringe Accent -->
             <g class="mc-float-1">
               <rect x="466" y="164" width="68" height="12" rx="4" fill="#EBF5EE" stroke="#2D6A4F" stroke-width="2"/>
               <line x1="534" y1="170" x2="556" y2="170" stroke="#40916C" stroke-width="2.5"/>
               <line x1="466" y1="170" x2="444" y2="170" stroke="#1B4332" stroke-width="3"/>
             </g>
 
-            <!-- Heart-Pulse / ECG Line -->
             <path class="mc-ecg-path" d="M24 205 L140 205 L156 184 L172 220 L188 172 L204 214 L218 205 L616 205" fill="none" stroke="#E63946" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
@@ -639,7 +669,6 @@
       <!-- Right Auth Card (Login / Register / Admin) -->
       <div class="lg:col-span-5 flex justify-center">
         <div class="w-full max-w-lg surface-panel rounded-3xl p-6 sm:p-8 shadow-2xl">
-          <!-- Mode Tabs -->
           <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl card-panel mb-6">
             <button type="button" onclick="switchAuthTab('login')" id="tab-login" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Login</button>
             <button type="button" onclick="switchAuthTab('register')" id="tab-register" class="py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Register</button>
@@ -777,7 +806,7 @@
             <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base shrink-0 btn-forest">3</div>
             <div>
               <h4 id="step3Title" class="font-bold text-base">Mark as Taken</h4>
-              <p id="step3Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Slide right on any card or alarm screen to log doses taken and keep caregivers informed.</p>
+              <p id="step3Desc" class="text-xs mt-1 leading-relaxed" style="color: var(--text-secondary);">Slide right on any card or alarm screen to log doses taken and keep routines on track.</p>
             </div>
           </div>
         </div>
@@ -785,12 +814,10 @@
     </section>
   </main>
 
-  <!-- PATIENT DASHBOARD VIEW -->
+  <!-- ================= PATIENT PANEL ================= -->
   <section id="patientDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
-    <!-- Top User Summary & Add Medicine Bar -->
     <div class="surface-panel rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="flex items-center gap-4">
-        <!-- Dose Progress Ring -->
         <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
           <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64" aria-hidden="true">
             <circle cx="32" cy="32" r="26" fill="none" stroke="var(--bg-sage)" stroke-width="6"/>
@@ -818,7 +845,6 @@
       </div>
     </div>
 
-    <!-- Stat Tiles (Total, Taken, Pending, Scheduled) -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div class="surface-panel rounded-2xl p-4 flex items-center justify-between">
         <div>
@@ -850,17 +876,15 @@
       </div>
     </div>
 
-    <!-- Slide Control Instruction Banner -->
     <div class="rounded-2xl px-4 py-3 sage-pill flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
       <span id="slideHintText">Slide left for Schedule or slide right for Taken on any medicine card</span>
       <span class="px-3 py-1 rounded-full card-panel font-mono text-xs" id="activeClockDisplay"></span>
     </div>
 
-    <!-- Medicine Cards Grid -->
     <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
   </section>
 
-  <!-- ADMIN CONTROL PANEL VIEW -->
+  <!-- ================= ADMIN PANEL ================= -->
   <section id="adminDashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
     <div class="surface-panel rounded-3xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div>
@@ -887,7 +911,6 @@
           Only the administrator can change the fixed loud alarm tone used across all patient reminders.
         </p>
 
-        <!-- Waveform indicator -->
         <div class="card-panel rounded-2xl px-4 py-3 flex items-center justify-between">
           <span class="text-xs font-bold" id="tuneWaveformLabel">Audio Output Level</span>
           <div class="flex items-center gap-1.5 h-6" aria-hidden="true">
@@ -942,7 +965,7 @@
     </div>
   </section>
 
-  <!-- ADD / EDIT MEDICINE MODAL -->
+  <!-- ================= ADD MEDICINE MODAL ================= -->
   <div id="medicineModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden mc-modal-sheet fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="mc-modal-card mc-modal-anim w-full max-w-lg surface-panel rounded-3xl p-6 space-y-4 shadow-2xl my-8">
       <div class="flex items-center justify-between">
@@ -1016,9 +1039,9 @@
     </div>
   </div>
 
-  <!-- FULL-SCREEN INCOMING-CALL LOUD ALARM OVERLAY -->
+  <!-- ================= ALARM OVERLAY ================= -->
   <div id="alarmOverlay" role="alertdialog" aria-modal="true" aria-label="Medicine alarm" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
-    <div class="relative w-full max-w-md h-[86vh] max-h-[740px] rounded-[2.25rem] overflow-hidden shadow-2xl alarm-flash-border flex flex-col justify-between" style="background: linear-gradient(180deg, #1B4332 0%, #0B1410 100%);">
+    <div class="relative w-full max-w-md h-[86vh] max-h-[740px] rounded-[2.25rem] overflow-hidden shadow-2xl alarm-flash-border flex flex-col justify-between" style="background: linear-gradient(180deg, #1B4332 0%, #071712 100%);">
       <img id="alarmMedPhoto" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35" />
       <div class="absolute inset-0 bg-gradient-to-b from-[#1B4332]/85 via-black/45 to-black/95"></div>
 
@@ -1027,7 +1050,6 @@
           Medicine Alarm
         </span>
 
-        <!-- Concentric Pulsing Ring & Ringing Bell -->
         <div class="py-2 flex items-center justify-center">
           <div class="w-20 h-20 rounded-full flex items-center justify-center alarm-pulse" style="background: rgba(244, 162, 97, 0.22); border: 2px solid rgba(244, 162, 97, 0.65);">
             <span class="mc-bell-shake text-4xl" aria-hidden="true">🔔</span>
@@ -1066,7 +1088,27 @@
 
   <script>
     /* =====================================================================
-       1. STRICT SINGLE-LANGUAGE DICTIONARY (ENGLISH / MARATHI / HINDI)
+       CONFIG
+       ===================================================================== */
+    const SESSION_KEY = "medicall_session_v4";
+    const selectedLoginDose = "1 Tablet";
+    const selectedLoginMeal = "after";
+
+    let sessionState = loadSession();
+    let adminConfig = { fixedTune: "classic_siren", forceLoud: true };
+    let currentUserData = null;
+    let adminUsersList = [];
+    let selectedMedMeal = "after";
+    let selectedMedSchedules = ["morning"];
+    let uploadedPhotoDataUrl = "";
+    let activeAlarmMed = null;
+    let activeAuthTab = "login";
+    let audioCtx = null;
+    let alarmInterval = null;
+    const alarmQueue = [];
+
+    /* =====================================================================
+       I18N
        ===================================================================== */
     const I18N = {
       en: {
@@ -1414,7 +1456,7 @@
     };
 
     /* =====================================================================
-       2. CLIENT SESSION + BACKEND REST API INTEGRATION
+       STATE
        ===================================================================== */
     function createMedicineSVG(title, accentHex) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="650" viewBox="0 0 500 650">
@@ -1468,16 +1510,6 @@
       setTimeout(() => el.remove(), 3500);
     }
 
-    window.addEventListener("unhandledrejection", (e) => {
-      if (e.reason && e.reason.message) showToast(e.reason.message);
-    });
-
-    const SESSION_KEY = "medicall_session_v4";
-    let sessionState = loadSession();
-    let adminConfig = { fixedTune: "classic_siren", forceLoud: true };
-    let currentUserData = null;
-    let adminUsersList = [];
-
     function loadSession() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
@@ -1502,16 +1534,6 @@
       return data;
     }
 
-    /* =====================================================================
-       3. LANGUAGE & THEME APPLICATION
-       ===================================================================== */
-    const selectedLoginDose = "1 Tablet";
-    const selectedLoginMeal = "after";
-    let selectedMedMeal = "after";
-    let selectedMedSchedules = ["morning"];
-    let uploadedPhotoDataUrl = "";
-    let activeAlarmMed = null;
-
     function t(key) {
       return I18N[sessionState.lang][key] || key;
     }
@@ -1532,23 +1554,9 @@
     function applyTheme() {
       const isDark = sessionState.theme === "dark";
       document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.setAttribute("data-theme", sessionState.theme);
       document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
       document.getElementById("themeText").textContent = isDark ? t("lightMode") : t("darkMode");
-    }
-
-    function togglePasswordVisibility(inputId, btnEl) {
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const isPwd = inp.type === "password";
-      inp.type = isPwd ? "text" : "password";
-      if (btnEl) btnEl.textContent = isPwd ? "🙈" : "👁";
-    }
-
-    function stepCountdownMins(delta) {
-      const inp = document.getElementById("medTimerMinsInput");
-      if (!inp) return;
-      const cur = parseInt(inp.value || "0", 10) || 0;
-      inp.value = String(Math.max(0, Math.min(1440, cur + delta)));
     }
 
     function applyLanguage() {
@@ -1657,128 +1665,7 @@
     }
 
     /* =====================================================================
-       4. AUTHENTICATION (VIA BACKEND API)
-       ===================================================================== */
-    let activeAuthTab = "login";
-
-    function switchAuthTab(tab) {
-      activeAuthTab = tab;
-      document.getElementById("authErrorMsg").classList.add("hidden");
-
-      ["login", "register", "admin"].forEach(name => {
-        const btn = document.getElementById(`tab-${name}`);
-        if (name === tab) {
-          btn.style.backgroundColor = "#2D6A4F";
-          btn.style.color = "#F6FBF8";
-        } else {
-          btn.style.backgroundColor = "transparent";
-          btn.style.color = "var(--text-primary)";
-        }
-      });
-
-      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
-      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
-      document.getElementById("adminLoginForm").classList.toggle("hidden", tab !== "admin");
-    }
-
-    async function handleUserLogin(e) {
-      e.preventDefault();
-      try {
-        const res = await apiRequest("/api/auth/login", {
-          method: "POST",
-          body: JSON.stringify({
-            identifier: document.getElementById("loginIdentifier").value,
-            password: document.getElementById("loginPassword").value
-          })
-        });
-        currentUserData = res.user;
-        adminConfig = res.adminConfig;
-        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
-        saveSession();
-        renderCurrentView();
-      } catch (err) {
-        const errEl = document.getElementById("authErrorMsg");
-        errEl.textContent = t("invalidAuth");
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    async function instantDemoUser() {
-      try {
-        const res = await apiRequest("/api/auth/demo", {
-          method: "POST",
-          body: "{}"
-        });
-        currentUserData = res.user;
-        adminConfig = res.adminConfig;
-        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
-        saveSession();
-        renderCurrentView();
-      } catch (err) {
-        const errEl = document.getElementById("authErrorMsg");
-        errEl.textContent = t("invalidAuth");
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    async function handleUserRegister(e) {
-      e.preventDefault();
-      try {
-        const res = await apiRequest("/api/auth/register", {
-          method: "POST",
-          body: JSON.stringify({
-            name: document.getElementById("regName").value,
-            identifier: document.getElementById("regIdentifier").value,
-            password: document.getElementById("regPassword").value,
-            caregiver: document.getElementById("regCaregiver").value,
-            preferredDose: selectedLoginDose,
-            mealInstruction: selectedLoginMeal
-          })
-        });
-        currentUserData = res.user;
-        adminConfig = res.adminConfig;
-        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
-        saveSession();
-        renderCurrentView();
-      } catch (err) {
-        const errEl = document.getElementById("authErrorMsg");
-        errEl.textContent = err.message || t("invalidAuth");
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    async function handleAdminLogin(e) {
-      e.preventDefault();
-      try {
-        const res = await apiRequest("/api/auth/admin", {
-          method: "POST",
-          body: JSON.stringify({
-            email: document.getElementById("adminEmail").value,
-            password: document.getElementById("adminPassword").value
-          })
-        });
-        adminConfig = res.adminConfig;
-        adminUsersList = res.users;
-        sessionState.auth = { role: "admin", id: "admin", token: res.token };
-        saveSession();
-        renderCurrentView();
-      } catch (err) {
-        const errEl = document.getElementById("authErrorMsg");
-        errEl.textContent = t("invalidAuth");
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    function logoutUser() {
-      stopAlarmSound();
-      sessionState.auth = null;
-      currentUserData = null;
-      saveSession();
-      renderCurrentView();
-    }
-
-    /* =====================================================================
-       5. VIEW RENDERING (PATIENT DASHBOARD & ADMIN PANEL)
+       RENDER
        ===================================================================== */
     function renderCurrentView() {
       const authSec = document.getElementById("authSection");
@@ -1941,9 +1828,243 @@
       });
     }
 
+    function renderModalChoices() {
+      const dict = I18N[sessionState.lang];
+      const currentDose = document.getElementById("medDoseInput").value;
+
+      document.querySelectorAll(".med-dose-chip").forEach(btn => {
+        const active = btn.getAttribute("data-dose") === currentDose;
+        btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
+        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
+        btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
+      });
+
+      const bBefore = document.getElementById("medMealBefore");
+      const bAfter = document.getElementById("medMealAfter");
+      bBefore.style.backgroundColor = selectedMedMeal === "before" ? "#D97724" : "var(--bg-main)";
+      bBefore.style.color = selectedMedMeal === "before" ? "#1B263B" : "var(--text-primary)";
+      bBefore.style.borderColor = selectedMedMeal === "before" ? "#D97724" : "var(--border-subtle)";
+
+      bAfter.style.backgroundColor = selectedMedMeal === "after" ? "#D97724" : "var(--bg-main)";
+      bAfter.style.color = selectedMedMeal === "after" ? "#1B263B" : "var(--text-primary)";
+      bAfter.style.borderColor = selectedMedMeal === "after" ? "#D97724" : "var(--border-subtle)";
+
+      const container = document.getElementById("scheduleCheckboxes");
+      container.innerHTML = "";
+      ["morning", "afternoon", "evening", "night", "seasonal"].forEach(key => {
+        const active = selectedMedSchedules.includes(key);
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = (active ? "✓ " : "") + dict.schedules[key];
+        chip.className = "px-3.5 py-2 rounded-xl text-xs font-bold border transition";
+        chip.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
+        chip.style.color = active ? "#F6FBF8" : "var(--text-primary)";
+        chip.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
+        chip.onclick = () => toggleMedScheduleOption(key);
+        container.appendChild(chip);
+      });
+    }
+
+    function renderAdminDashboard() {
+      const dict = I18N[sessionState.lang];
+
+      const tuneList = document.getElementById("adminTuneOptions");
+      tuneList.innerHTML = "";
+      ["classic_siren", "futuristic_chime", "deep_horn"].forEach(tuneKey => {
+        const active = adminConfig.fixedTune === tuneKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full p-3 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition";
+        btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
+        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
+        btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
+        btn.innerHTML = `<span>${dict.tunes[tuneKey]}</span><span>${active ? "✓" : ""}</span>`;
+        btn.onclick = async () => {
+          const res = await apiRequest("/api/admin/config", {
+            method: "PUT",
+            body: JSON.stringify({ fixedTune: tuneKey })
+          });
+          adminConfig = res.adminConfig;
+          renderAdminDashboard();
+        };
+        tuneList.appendChild(btn);
+      });
+
+      document.getElementById("adminForceLoudCheck").checked = !!adminConfig.forceLoud;
+      document.getElementById("totalUsersBadge").textContent = dict.usersCount.replace("{count}", adminUsersList.length);
+
+      const tbody = document.getElementById("adminUsersTableBody");
+      tbody.innerHTML = "";
+
+      adminUsersList.forEach(u => {
+        const doseTxt = dict.doses[u.preferredDose] || u.preferredDose;
+        const mealTxt = u.mealInstruction === "before" ? dict.beforeMeal : dict.afterMeal;
+        const medsSummary = (u.medicines || [])
+          .map(m => `${m.name} (${m.alarmTime})`)
+          .join(", ") || "—";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="py-3.5 px-2 align-top">
+            <div class="font-extrabold text-sm">${esc(u.name)}</div>
+            <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
+            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--caramel-text);">${esc(u.caregiver)}</div>` : ""}
+          </td>
+          <td class="py-3.5 px-2 align-top">
+            <span class="inline-block px-2.5 py-1 rounded-lg sage-pill font-bold">${esc(doseTxt)}</span>
+            <div class="mt-1 font-semibold" style="color:var(--text-secondary);">${mealTxt}</div>
+          </td>
+          <td class="py-3.5 px-2 align-top max-w-xs">
+            <div class="font-semibold">${esc(medsSummary)}</div>
+          </td>
+          <td class="py-3.5 px-2 align-top" style="color:var(--text-secondary);">
+            ${u.lastLogin ? esc(new Date(u.lastLogin).toLocaleString()) : "—"}
+          </td>
+          <td class="py-3.5 px-2 align-top space-x-1.5">
+            <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold btn-forest">
+              ${dict.resetStatus}
+            </button>
+            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold bg-[#E63946] text-white">${dict.removeUser}</button>` : ""}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     /* =====================================================================
-       6. SLIDEABLE GESTURE HANDLER (LEFT = SCHEDULE, RIGHT = TAKEN)
+       EVENTS
        ===================================================================== */
+    function switchAuthTab(tab) {
+      activeAuthTab = tab;
+      document.getElementById("authErrorMsg").classList.add("hidden");
+
+      ["login", "register", "admin"].forEach(name => {
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tab) {
+          btn.style.backgroundColor = "#2D6A4F";
+          btn.style.color = "#F6FBF8";
+        } else {
+          btn.style.backgroundColor = "transparent";
+          btn.style.color = "var(--text-primary)";
+        }
+      });
+
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      document.getElementById("adminLoginForm").classList.toggle("hidden", tab !== "admin");
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      if (btnEl) btnEl.textContent = isPwd ? "🙈" : "👁";
+    }
+
+    function stepCountdownMins(delta) {
+      const inp = document.getElementById("medTimerMinsInput");
+      if (!inp) return;
+      const cur = parseInt(inp.value || "0", 10) || 0;
+      inp.value = String(Math.max(0, Math.min(1440, cur + delta)));
+    }
+
+    async function handleUserLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            identifier: document.getElementById("loginIdentifier").value,
+            password: document.getElementById("loginPassword").value
+          })
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function instantDemoUser() {
+      try {
+        const res = await apiRequest("/api/auth/demo", {
+          method: "POST",
+          body: "{}"
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleUserRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            name: document.getElementById("regName").value,
+            identifier: document.getElementById("regIdentifier").value,
+            password: document.getElementById("regPassword").value,
+            caregiver: document.getElementById("regCaregiver").value,
+            preferredDose: selectedLoginDose,
+            mealInstruction: selectedLoginMeal
+          })
+        });
+        currentUserData = res.user;
+        adminConfig = res.adminConfig;
+        sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = err.message || t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await apiRequest("/api/auth/admin", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("adminEmail").value,
+            password: document.getElementById("adminPassword").value
+          })
+        });
+        adminConfig = res.adminConfig;
+        adminUsersList = res.users;
+        sessionState.auth = { role: "admin", id: "admin", token: res.token };
+        saveSession();
+        renderCurrentView();
+      } catch (err) {
+        const errEl = document.getElementById("authErrorMsg");
+        errEl.textContent = t("invalidAuth");
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function logoutUser() {
+      stopAlarmSound();
+      sessionState.auth = null;
+      currentUserData = null;
+      saveSession();
+      renderCurrentView();
+    }
+
     function attachSlideGesture(trackEl, knobEl, onSlideLeft, onSlideRight) {
       if (!trackEl || !knobEl) return;
       let dragging = false;
@@ -2034,9 +2155,6 @@
       }
     }
 
-    /* =====================================================================
-       7. ADD / EDIT MEDICINE MODAL (SYNCED WITH BACKEND API)
-       ===================================================================== */
     function openMedicineModal(medId = null) {
       if (!currentUserData) return;
       const dict = I18N[sessionState.lang];
@@ -2095,43 +2213,6 @@
         selectedMedSchedules.push(key);
       }
       renderModalChoices();
-    }
-
-    function renderModalChoices() {
-      const dict = I18N[sessionState.lang];
-      const currentDose = document.getElementById("medDoseInput").value;
-
-      document.querySelectorAll(".med-dose-chip").forEach(btn => {
-        const active = btn.getAttribute("data-dose") === currentDose;
-        btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
-        btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
-      });
-
-      const bBefore = document.getElementById("medMealBefore");
-      const bAfter = document.getElementById("medMealAfter");
-      bBefore.style.backgroundColor = selectedMedMeal === "before" ? "#D97724" : "var(--bg-main)";
-      bBefore.style.color = selectedMedMeal === "before" ? "#1B263B" : "var(--text-primary)";
-      bBefore.style.borderColor = selectedMedMeal === "before" ? "#D97724" : "var(--border-subtle)";
-
-      bAfter.style.backgroundColor = selectedMedMeal === "after" ? "#D97724" : "var(--bg-main)";
-      bAfter.style.color = selectedMedMeal === "after" ? "#1B263B" : "var(--text-primary)";
-      bAfter.style.borderColor = selectedMedMeal === "after" ? "#D97724" : "var(--border-subtle)";
-
-      const container = document.getElementById("scheduleCheckboxes");
-      container.innerHTML = "";
-      ["morning", "afternoon", "evening", "night", "seasonal"].forEach(key => {
-        const active = selectedMedSchedules.includes(key);
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.textContent = (active ? "✓ " : "") + dict.schedules[key];
-        chip.className = "px-3.5 py-2 rounded-xl text-xs font-bold border transition";
-        chip.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        chip.style.color = active ? "#F6FBF8" : "var(--text-primary)";
-        chip.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
-        chip.onclick = () => toggleMedScheduleOption(key);
-        container.appendChild(chip);
-      });
     }
 
     function handlePhotoUpload(e) {
@@ -2202,117 +2283,8 @@
     }
 
     /* =====================================================================
-       8. ADMIN PANEL (ALL USER LOGIN DATA + FIXED ALARM TUNE AUTHORITY)
+       ALARM
        ===================================================================== */
-    function renderAdminDashboard() {
-      const dict = I18N[sessionState.lang];
-
-      const tuneList = document.getElementById("adminTuneOptions");
-      tuneList.innerHTML = "";
-      ["classic_siren", "futuristic_chime", "deep_horn"].forEach(tuneKey => {
-        const active = adminConfig.fixedTune === tuneKey;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "w-full p-3 rounded-2xl text-left text-xs font-bold border flex items-center justify-between transition";
-        btn.style.backgroundColor = active ? "#2D6A4F" : "var(--bg-main)";
-        btn.style.color = active ? "#F6FBF8" : "var(--text-primary)";
-        btn.style.borderColor = active ? "#2D6A4F" : "var(--border-subtle)";
-        btn.innerHTML = `<span>${dict.tunes[tuneKey]}</span><span>${active ? "✓" : ""}</span>`;
-        btn.onclick = async () => {
-          const res = await apiRequest("/api/admin/config", {
-            method: "PUT",
-            body: JSON.stringify({ fixedTune: tuneKey })
-          });
-          adminConfig = res.adminConfig;
-          renderAdminDashboard();
-        };
-        tuneList.appendChild(btn);
-      });
-
-      document.getElementById("adminForceLoudCheck").checked = !!adminConfig.forceLoud;
-      document.getElementById("totalUsersBadge").textContent = dict.usersCount.replace("{count}", adminUsersList.length);
-
-      const tbody = document.getElementById("adminUsersTableBody");
-      tbody.innerHTML = "";
-
-      adminUsersList.forEach(u => {
-        const doseTxt = dict.doses[u.preferredDose] || u.preferredDose;
-        const mealTxt = u.mealInstruction === "before" ? dict.beforeMeal : dict.afterMeal;
-        const medsSummary = (u.medicines || [])
-          .map(m => `${m.name} (${m.alarmTime})`)
-          .join(", ") || "—";
-
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td class="py-3.5 px-2 align-top">
-            <div class="font-extrabold text-sm">${esc(u.name)}</div>
-            <div style="color:var(--text-secondary);">${esc(u.identifier)}</div>
-            ${u.caregiver ? `<div class="text-[11px]" style="color:var(--caramel-text);">${esc(u.caregiver)}</div>` : ""}
-          </td>
-          <td class="py-3.5 px-2 align-top">
-            <span class="inline-block px-2.5 py-1 rounded-lg sage-pill font-bold">${esc(doseTxt)}</span>
-            <div class="mt-1 font-semibold" style="color:var(--text-secondary);">${mealTxt}</div>
-          </td>
-          <td class="py-3.5 px-2 align-top max-w-xs">
-            <div class="font-semibold">${esc(medsSummary)}</div>
-          </td>
-          <td class="py-3.5 px-2 align-top" style="color:var(--text-secondary);">
-            ${u.lastLogin ? esc(new Date(u.lastLogin).toLocaleString()) : "—"}
-          </td>
-          <td class="py-3.5 px-2 align-top space-x-1.5">
-            <button type="button" onclick="adminResetUserTaken('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold btn-forest">
-              ${dict.resetStatus}
-            </button>
-            ${u.id !== "u_demo_1" ? `<button type="button" onclick="adminDeleteUser('${esc(u.id)}')" class="mc-compact-btn px-2.5 py-1.5 rounded-lg font-bold bg-[#E63946] text-white">${dict.removeUser}</button>` : ""}
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    async function toggleForceLoud(val) {
-      const res = await apiRequest("/api/admin/config", {
-        method: "PUT",
-        body: JSON.stringify({ forceLoud: val })
-      });
-      adminConfig = res.adminConfig;
-    }
-
-    async function adminResetUserTaken(userId) {
-      const res = await apiRequest(`/api/admin/users/${userId}/reset-taken`, { method: "POST" });
-      adminUsersList = res.users;
-      renderAdminDashboard();
-    }
-
-    async function adminDeleteUser(userId) {
-      if (!confirm("Remove this user and all their medicines?")) return;
-      const res = await apiRequest(`/api/admin/users/${userId}`, { method: "DELETE" });
-      adminUsersList = res.users;
-      renderAdminDashboard();
-    }
-
-    function exportAllUsersCSV() {
-      const rows = [["User ID", "Name", "Login Identifier", "Preferred Dose", "Meal Instruction", "Last Login", "Medicines"]];
-      adminUsersList.forEach(u => {
-        const meds = (u.medicines || []).map(m => `${m.name}@${m.alarmTime}`).join(" | ");
-        rows.push([u.id, u.name, u.identifier, u.preferredDose, u.mealInstruction, u.lastLogin, meds]);
-      });
-      const csv = rows.map(r => r.map(v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "medicall_user_login_records.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    /* =====================================================================
-       9. WEB AUDIO API LOUD ALARM ENGINE (ADMIN-FIXED TUNE)
-       ===================================================================== */
-    let audioCtx = null;
-    let alarmInterval = null;
-
     function playFixedAlarmTune() {
       stopAlarmSound();
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -2393,7 +2365,6 @@
       showAlarmOverlay(sampleMed);
     }
 
-    const alarmQueue = [];
     function showAlarmOverlay(med) {
       if (activeAlarmMed) { if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med); return; }
       activeAlarmMed = med;
@@ -2434,7 +2405,47 @@
     }
 
     /* =====================================================================
-       10. LIVE CLOCK, SCROLL REVEAL & SCHEDULER LOOP
+       ADMIN
+       ===================================================================== */
+    async function toggleForceLoud(val) {
+      const res = await apiRequest("/api/admin/config", {
+        method: "PUT",
+        body: JSON.stringify({ forceLoud: val })
+      });
+      adminConfig = res.adminConfig;
+    }
+
+    async function adminResetUserTaken(userId) {
+      const res = await apiRequest(`/api/admin/users/${userId}/reset-taken`, { method: "POST" });
+      adminUsersList = res.users;
+      renderAdminDashboard();
+    }
+
+    async function adminDeleteUser(userId) {
+      if (!confirm("Remove this user and all their medicines?")) return;
+      const res = await apiRequest(`/api/admin/users/${userId}`, { method: "DELETE" });
+      adminUsersList = res.users;
+      renderAdminDashboard();
+    }
+
+    function exportAllUsersCSV() {
+      const rows = [["User ID", "Name", "Login Identifier", "Preferred Dose", "Meal Instruction", "Last Login", "Medicines"]];
+      adminUsersList.forEach(u => {
+        const meds = (u.medicines || []).map(m => `${m.name}@${m.alarmTime}`).join(" | ");
+        rows.push([u.id, u.name, u.identifier, u.preferredDose, u.mealInstruction, u.lastLogin, meds]);
+      });
+      const csv = rows.map(r => r.map(v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; }).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "medicall_user_login_records.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       SCHEDULER & BOOTSTRAP
        ===================================================================== */
     setInterval(() => {
       const now = new Date();
@@ -2503,9 +2514,6 @@
       items.forEach(el => obs.observe(el));
     }
 
-    /* =====================================================================
-       11. BOOTSTRAP SESSION FROM BACKEND SERVER
-       ===================================================================== */
     async function bootstrapApp() {
       applyTheme();
       applyLanguage();
@@ -2541,6 +2549,9 @@
       renderCurrentView();
     }
 
+    window.addEventListener("unhandledrejection", (e) => {
+      if (e.reason && e.reason.message) showToast(e.reason.message);
+    });
     document.addEventListener("pointerdown", () => {
       const C = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx && C) audioCtx = new C();
