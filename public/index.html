@@ -2541,6 +2541,49 @@
       showAlarmOverlay(sampleMed);
     }
 
+    async function showSystemAlarmNotification(med) {
+      if (!("Notification" in window)) return;
+      try {
+        if (Notification.permission === "default") {
+          await Notification.requestPermission();
+        }
+        if (Notification.permission !== "granted") return;
+
+        const dict = I18N[sessionState.lang];
+        const doseTxt = dict.doses[med?.dose] || med?.dose || "";
+        const mealTxt = med?.meal === "before" ? dict.beforeMeal : dict.afterMeal;
+        const title = `MediCall: ${med?.name || "Medicine Alarm"}`;
+        const body = `${doseTxt} • ${mealTxt}`.trim();
+
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              icon: "/favicon.ico",
+              badge: "/favicon.ico",
+              tag: `medicall-live-${med?.id || "alarm"}`,
+              renotify: true,
+              requireInteraction: true,
+              vibrate: [600, 250, 600, 250, 600],
+              data: { url: "/", medId: med?.id || "" }
+            });
+            return;
+          }
+        }
+
+        const n = new Notification(title, {
+          body,
+          requireInteraction: true,
+          tag: `medicall-live-${med?.id || "alarm"}`
+        });
+        n.onclick = () => {
+          window.focus();
+          n.close();
+        };
+      } catch (_) {}
+    }
+
     async function showAlarmOverlay(med) {
       if (activeAlarmMed) {
         if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med);
@@ -2561,25 +2604,7 @@
       document.getElementById("alarmOverlay").classList.remove("hidden");
       updateMediaSession(med);
       playFixedAlarmTune();
-
-      if (document.visibilityState !== "visible" && "Notification" in window) {
-        try {
-          if (Notification.permission !== "granted" && Notification.permission !== "denied") {
-            await Notification.requestPermission();
-          }
-          if (Notification.permission === "granted") {
-            const n = new Notification(`MediCall: ${med.name}`, {
-              body: `${localizedDose} • ${localizedMeal}`,
-              requireInteraction: true,
-              tag: `medicall-${med.id || "dose"}`
-            });
-            n.onclick = () => {
-              window.focus();
-              n.close();
-            };
-          }
-        } catch (_) {}
-      }
+      await showSystemAlarmNotification(med);
     }
 
     async function dismissAlarm(markAsTaken) {
