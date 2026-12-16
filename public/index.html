@@ -2086,6 +2086,7 @@
         sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
         saveSession();
         renderCurrentView();
+        registerPushAlarmServiceWorker();
       } catch (err) {
         const errEl = document.getElementById("authErrorMsg");
         errEl.textContent = t("invalidAuth");
@@ -2104,6 +2105,7 @@
         sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
         saveSession();
         renderCurrentView();
+        registerPushAlarmServiceWorker();
       } catch (err) {
         const errEl = document.getElementById("authErrorMsg");
         errEl.textContent = t("invalidAuth");
@@ -2130,6 +2132,7 @@
         sessionState.auth = { role: "patient", id: res.user.id, token: res.token };
         saveSession();
         renderCurrentView();
+        registerPushAlarmServiceWorker();
       } catch (err) {
         const errEl = document.getElementById("authErrorMsg");
         errEl.textContent = err.message || t("invalidAuth");
@@ -2538,7 +2541,7 @@
       showAlarmOverlay(sampleMed);
     }
 
-    function showAlarmOverlay(med) {
+    async function showAlarmOverlay(med) {
       if (activeAlarmMed) {
         if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med);
         return;
@@ -2559,16 +2562,22 @@
       updateMediaSession(med);
       playFixedAlarmTune();
 
-      if (document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
+      if (document.visibilityState !== "visible" && "Notification" in window) {
         try {
-          const n = new Notification(`MediCall: ${med.name}`, {
-            body: `${localizedDose} • ${localizedMeal}`,
-            requireInteraction: true
-          });
-          n.onclick = () => {
-            window.focus();
-            n.close();
-          };
+          if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+            await Notification.requestPermission();
+          }
+          if (Notification.permission === "granted") {
+            const n = new Notification(`MediCall: ${med.name}`, {
+              body: `${localizedDose} • ${localizedMeal}`,
+              requireInteraction: true,
+              tag: `medicall-${med.id || "dose"}`
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+            };
+          }
         } catch (_) {}
       }
     }
@@ -2632,6 +2641,57 @@
       a.download = "medicall_user_login_records.csv";
       a.click();
       URL.revokeObjectURL(url);
+    }
+
+    /* =====================================================================
+       PUSH / SERVICE WORKER HELPER
+       ===================================================================== */
+    function urlBase64ToUint8Array(base64String) {
+      const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+      const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+      const rawData = window.atob(base64);
+      const outputArray = new Uint8Array(rawData.length);
+      for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+      }
+      return outputArray;
+    }
+
+    async function registerPushAlarmServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      try {
+        const reg = await navigator.serviceWorker.register("/sw.js");
+        const cfg = await fetch("/api/push/public-key").then((r) => r.json()).catch(() => ({}));
+        if (!cfg.publicKey || !("PushManager" in window)) return;
+
+        const perm = await ensureNotificationPermission();
+        if (!perm) return;
+
+        let sub = await reg.pushManager.getSubscription();
+        if (!sub) {
+          sub = await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(cfg.publicKey)
+          });
+        }
+
+        const userId = currentUserData?.id || sessionState.auth?.id;
+        if (userId && sub) {
+          await apiRequest("/api/push/subscribe", {
+            method: "POST",
+            body: JSON.stringify({ userId, subscription: sub })
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    function openPendingAlarmFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const medId = params.get("alarmMedId");
+      if (medId && currentUserData && Array.isArray(currentUserData.medicines)) {
+        const med = currentUserData.medicines.find(m => m.id === medId);
+        if (med) showAlarmOverlay(med);
+      }
     }
 
     /* =====================================================================
@@ -2737,6 +2797,16 @@
 
       applyLanguage();
       renderCurrentView();
+      openPendingAlarmFromQuery();
+      registerPushAlarmServiceWorker();
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "TRIGGER_MEDICALL_ALARM" && event.data.medId) {
+          triggerMedicineAlarm(event.data.medId);
+        }
+      });
     }
 
     window.addEventListener("unhandledrejection", (e) => {
