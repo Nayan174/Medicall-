@@ -1163,6 +1163,9 @@
     </div>
   </div>
 
+  <!-- BACKGROUND-FRIENDLY ALARM AUDIO ELEMENT -->
+  <audio id="alarmAudioPlayer" loop preload="auto" playsinline class="hidden"></audio>
+
   <!-- FOOTER WITH CAREGIVER SAFETY NOTE -->
   <footer class="mt-auto border-t mc-glass-header">
     <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-secondary);">
@@ -1193,6 +1196,8 @@
     let audioCtx = null;
     let alarmInterval = null;
     const alarmQueue = [];
+    let wakeLockSentinel = null;
+    let alarmLoopTimer = null;
 
     /* =====================================================================
        I18N
@@ -2387,59 +2392,123 @@
       if (box) box.classList.toggle("mc-wave-active", !!playing);
     }
 
+    async function requestScreenWakeLock() {
+      try {
+        if ("wakeLock" in navigator && document.visibilityState === "visible" && !wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+          wakeLockSentinel.addEventListener("release", () => {
+            wakeLockSentinel = null;
+          });
+        }
+      } catch (_) {}
+    }
+
+    function releaseScreenWakeLock() {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release().catch(() => {});
+        wakeLockSentinel = null;
+      }
+    }
+
+    async function ensureNotificationPermission() {
+      if (!("Notification" in window)) return false;
+      if (Notification.permission === "granted") return true;
+      if (Notification.permission !== "denied") {
+        const perm = await Notification.requestPermission();
+        return perm === "granted";
+      }
+      return false;
+    }
+
+    function updateMediaSession(med) {
+      if (!("mediaSession" in navigator)) return;
+      const dict = I18N[sessionState.lang];
+      const doseTxt = dict.doses[med?.dose] || med?.dose || "";
+      const mealTxt = med?.meal === "before" ? dict.beforeMeal : dict.afterMeal;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: med?.name || "MediCall Alarm",
+          artist: `${doseTxt} • ${mealTxt}`.trim(),
+          album: "MediCall Medicine Reminder"
+        });
+        navigator.mediaSession.setActionHandler("play", () => playFixedAlarmTune());
+        navigator.mediaSession.setActionHandler("pause", () => stopAlarmSound());
+        navigator.mediaSession.setActionHandler("stop", () => dismissAlarm(true));
+      } catch (_) {}
+    }
+
     function playFixedAlarmTune() {
       stopAlarmSound();
       setWaveformPlaying(true);
+      requestScreenWakeLock();
+
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (!audioCtx && AudioContextClass) audioCtx = new AudioContextClass();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
 
       const tune = adminConfig.fixedTune;
       const gainLevel = adminConfig.forceLoud ? 0.95 : 0.65;
 
       const burst = () => {
-        if (!audioCtx || !alarmInterval) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        if (!alarmLoopTimer) return;
+        if (audioCtx && audioCtx.state === "running") {
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
 
-        if (tune === "classic_siren") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(780, now);
-          osc.frequency.linearRampToValueAtTime(1320, now + 0.35);
-          osc.frequency.linearRampToValueAtTime(780, now + 0.7);
-        } else if (tune === "futuristic_chime") {
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(880, now);
-          osc.frequency.setValueAtTime(1174.66, now + 0.2);
-          osc.frequency.setValueAtTime(1567.98, now + 0.4);
-        } else {
-          osc.type = "square";
-          osc.frequency.setValueAtTime(440, now);
-          osc.frequency.setValueAtTime(554.37, now + 0.3);
+          if (tune === "classic_siren") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(780, now);
+            osc.frequency.linearRampToValueAtTime(1320, now + 0.35);
+            osc.frequency.linearRampToValueAtTime(780, now + 0.7);
+          } else if (tune === "futuristic_chime") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1174.66, now + 0.2);
+            osc.frequency.setValueAtTime(1567.98, now + 0.4);
+          } else {
+            osc.type = "square";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.3);
+          }
+
+          gain.gain.setValueAtTime(gainLevel, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.76);
         }
-
-        gain.gain.setValueAtTime(gainLevel, now);
-        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.75);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 0.76);
+        if (navigator.vibrate) {
+          navigator.vibrate([500, 250, 500, 250, 500]);
+        }
       };
 
-      alarmInterval = setInterval(burst, 900);
+      alarmLoopTimer = setInterval(burst, 900);
       burst();
-      if (navigator.vibrate) {
-        navigator.vibrate([500, 250, 500, 250, 500]);
-      }
     }
 
     function stopAlarmSound() {
       setWaveformPlaying(false);
+      releaseScreenWakeLock();
+      if (alarmLoopTimer) {
+        clearInterval(alarmLoopTimer);
+        alarmLoopTimer = null;
+      }
       if (alarmInterval) {
         clearInterval(alarmInterval);
         alarmInterval = null;
+      }
+      const audioEl = document.getElementById("alarmAudioPlayer");
+      if (audioEl && !audioEl.paused) {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      }
+      if ("mediaSession" in navigator) {
+        try { navigator.mediaSession.playbackState = "none"; } catch (_) {}
       }
       if (navigator.vibrate) {
         navigator.vibrate(0);
@@ -2470,7 +2539,10 @@
     }
 
     function showAlarmOverlay(med) {
-      if (activeAlarmMed) { if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med); return; }
+      if (activeAlarmMed) {
+        if (activeAlarmMed.id !== med.id && !alarmQueue.some(m => m.id === med.id)) alarmQueue.push(med);
+        return;
+      }
       activeAlarmMed = med;
       const dict = I18N[sessionState.lang];
       const localizedDose = dict.doses[med.dose] || med.dose;
@@ -2484,7 +2556,21 @@
         `${dict.fixedAlarmTune} ${dict.tunes[adminConfig.fixedTune]}`;
 
       document.getElementById("alarmOverlay").classList.remove("hidden");
+      updateMediaSession(med);
       playFixedAlarmTune();
+
+      if (document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
+        try {
+          const n = new Notification(`MediCall: ${med.name}`, {
+            body: `${localizedDose} • ${localizedMeal}`,
+            requireInteraction: true
+          });
+          n.onclick = () => {
+            window.focus();
+            n.close();
+          };
+        } catch (_) {}
+      }
     }
 
     async function dismissAlarm(markAsTaken) {
@@ -2664,6 +2750,24 @@
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeMedicineModal(); });
     [["lblLoginId","loginIdentifier"],["lblLoginPass","loginPassword"],["lblRegName","regName"],["lblRegId","regIdentifier"],["lblRegPass","regPassword"],["lblRegCaregiver","regCaregiver"],["lblAdminEmail","adminEmail"],["lblAdminPass","adminPassword"],["lblMedName","medNameInput"],["lblMedDose","medDoseInput"],["lblUserAlarmTime","medAlarmTimeInput"],["lblCountdownMins","medTimerMinsInput"],["lblMedPhoto","medPhotoInput"]]
       .forEach(([l, i]) => { const el = document.getElementById(l); if (el) el.setAttribute("for", i); });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        requestScreenWakeLock();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        if (activeAlarmMed && !alarmLoopTimer) {
+          playFixedAlarmTune();
+        }
+      }
+    });
+
+    document.addEventListener("pointerdown", () => {
+      ensureNotificationPermission().catch(() => {});
+      requestScreenWakeLock();
+    }, { once: true });
+
     bootstrapApp();
   </script>
 </body>
