@@ -13,6 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Leaflet Map CSS & JS for 2 km nearby medical stores -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <!-- Lottie Web for optional medical motion with SVG fallback -->
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"></script>
 
@@ -142,6 +146,12 @@
     :focus-visible {
       outline: 3px solid var(--mc-amber);
       outline-offset: 2px;
+    }
+
+    /* Dark-mode map tile filter while keeping markers crisp */
+    html.dark .leaflet-tile-pane,
+    html[data-theme="dark"] .leaflet-tile-pane {
+      filter: brightness(0.82) contrast(1.08) hue-rotate(180deg) invert(1);
     }
 
     /* =====================================================================
@@ -965,6 +975,23 @@
     </div>
 
     <div id="medicineGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+    <!-- 2 KM NEAREST MEDICAL STORES MAP -->
+    <section id="nearby-pharmacy-section" class="mc-card-anim surface-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold">Nearest Medical Stores (2 km)</h3>
+          <p id="pharmacy-status" class="text-xs font-semibold mt-0.5" style="color: var(--text-secondary);">
+            Tap Locate Stores to search within 2 km.
+          </p>
+        </div>
+        <button id="btn-find-pharmacies" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold btn-forest">
+          📍 Locate Stores
+        </button>
+      </div>
+      <div id="pharmacy-map" class="w-full h-72 rounded-2xl overflow-hidden border" style="border-color: var(--border-subtle);"></div>
+      <ul id="pharmacy-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></ul>
+    </section>
   </section>
 
   <!-- ================= ADMIN PANEL ================= -->
@@ -1199,6 +1226,9 @@
     let wakeLockSentinel = null;
     let alarmLoopTimer = null;
 
+    let pharmacyMap = null;
+    let pharmacyLayer = null;
+
     /* =====================================================================
        I18N
        ===================================================================== */
@@ -1256,24 +1286,9 @@
         countdownMins: "Countdown Timer (Minutes)",
         cancel: "Cancel",
         saveMedicine: "Save Medicine",
-        schedules: {
-          morning: "Morning",
-          afternoon: "Afternoon",
-          evening: "Evening",
-          night: "Night",
-          seasonal: "Seasonal"
-        },
-        doses: {
-          "1 Tablet": "1 Tablet",
-          "2 Tablets": "2 Tablets",
-          "1 Capsule": "1 Capsule",
-          "5 ml": "5 ml"
-        },
-        tunes: {
-          classic_siren: "Emergency Siren Pulse",
-          futuristic_chime: "Futuristic Harmonic Bell",
-          deep_horn: "High-Decibel Medical Horn"
-        },
+        schedules: { morning: "Morning", afternoon: "Afternoon", evening: "Evening", night: "Night", seasonal: "Seasonal" },
+        doses: { "1 Tablet": "1 Tablet", "2 Tablets": "2 Tablets", "1 Capsule": "1 Capsule", "5 ml": "5 ml" },
+        tunes: { classic_siren: "Emergency Siren Pulse", futuristic_chime: "Futuristic Harmonic Bell", deep_horn: "High-Decibel Medical Horn" },
         alarmIncoming: "Incoming Medicine Reminder",
         slideSnooze: "◀ Snooze 5m",
         slideTaken: "Taken ▶",
@@ -1370,24 +1385,9 @@
         countdownMins: "काउंटडाउन टायमर (मिनिटे)",
         cancel: "रद्द करा",
         saveMedicine: "औषध जतन करा",
-        schedules: {
-          morning: "सकाळ",
-          afternoon: "दुपार",
-          evening: "संध्याकाळ",
-          night: "रात्र",
-          seasonal: "हंगामी"
-        },
-        doses: {
-          "1 Tablet": "१ गोळी",
-          "2 Tablets": "२ गोळ्या",
-          "1 Capsule": "१ कॅप्सूल",
-          "5 ml": "५ मिली"
-        },
-        tunes: {
-          classic_siren: "इमर्जन्सी सायरन अलार्म",
-          futuristic_chime: "फ्युचरिस्टिक बेल ट्यून",
-          deep_horn: "मोठा मेडिकल हॉर्न अलार्म"
-        },
+        schedules: { morning: "सकाळ", afternoon: "दुपार", evening: "संध्याकाळ", night: "रात्र", seasonal: "हंगामी" },
+        doses: { "1 Tablet": "१ गोळी", "2 Tablets": "२ गोळ्या", "1 Capsule": "१ कॅप्सूल", "5 ml": "५ मिली" },
+        tunes: { classic_siren: "इमर्जन्सी सायरन अलार्म", futuristic_chime: "फ्युचरिस्टिक बेल ट्यून", deep_horn: "मोठा मेडिकल हॉर्न अलार्म" },
         alarmIncoming: "औषध घेण्याची वेळ झाली आहे",
         slideSnooze: "◀ ५ मि. स्नूझ",
         slideTaken: "घेतले ▶",
@@ -1484,24 +1484,9 @@
         countdownMins: "काउंटडाउन टाइमर (मिनट)",
         cancel: "रद्द करें",
         saveMedicine: "दवा सहेजें",
-        schedules: {
-          morning: "सुबह",
-          afternoon: "दोपहर",
-          evening: "शाम",
-          night: "रात",
-          seasonal: "मौसमी"
-        },
-        doses: {
-          "1 Tablet": "1 गोली",
-          "2 Tablets": "2 गोलियां",
-          "1 Capsule": "1 कैप्सूल",
-          "5 ml": "5 मिली"
-        },
-        tunes: {
-          classic_siren: "इमरजेंसी सायरन अलार्म",
-          futuristic_chime: "फ्यूचरिस्टिक बेल ट्यून",
-          deep_horn: "तेज मेडिकल हॉर्न अलार्म"
-        },
+        schedules: { morning: "सुबह", afternoon: "दोपहर", evening: "शाम", night: "रात", seasonal: "मौसमी" },
+        doses: { "1 Tablet": "1 गोली", "2 Tablets": "2 गोलियां", "1 Capsule": "1 कैप्सूल", "5 ml": "5 मिली" },
+        tunes: { classic_siren: "इमरजेंसी सायरन अलार्म", futuristic_chime: "फ्यूचरिस्टिक बेल ट्यून", deep_horn: "तेज मेडिकल हॉर्न अलार्म" },
         alarmIncoming: "दवा लेने का समय हो गया है",
         slideSnooze: "◀ 5 मि. स्नूज़",
         slideTaken: "लिया गया ▶",
@@ -1548,7 +1533,7 @@
     };
 
     /* =====================================================================
-       STATE
+       STATE & HELPERS
        ===================================================================== */
     function createMedicineSVG(title, accentHex) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="650" viewBox="0 0 500 650">
@@ -1757,6 +1742,130 @@
     }
 
     /* =====================================================================
+       2 KM NEAREST MEDICAL STORES (LEAFLET + OVERPASS)
+       ===================================================================== */
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = (d) => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function initPharmacyMap(lat, lon) {
+      if (typeof L === "undefined") return;
+      if (!pharmacyMap) {
+        pharmacyMap = L.map("pharmacy-map").setView([lat, lon], 14);
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(pharmacyMap);
+        pharmacyLayer = L.layerGroup().addTo(pharmacyMap);
+      } else {
+        pharmacyMap.setView([lat, lon], 14);
+        pharmacyLayer.clearLayers();
+      }
+
+      L.circleMarker([lat, lon], { radius: 8, color: "#1B4332", fillColor: "#2D6A4F", fillOpacity: 1 })
+        .bindPopup("You are here")
+        .addTo(pharmacyLayer);
+
+      L.circle([lat, lon], { radius: 2000, color: "#40916C", fillColor: "#95D5B2", fillOpacity: 0.15 })
+        .addTo(pharmacyLayer);
+
+      setTimeout(() => pharmacyMap && pharmacyMap.invalidateSize(), 120);
+    }
+
+    async function loadNearbyPharmacies(lat, lon) {
+      const statusEl = document.getElementById("pharmacy-status");
+      const listEl = document.getElementById("pharmacy-list");
+      statusEl.textContent = "Searching medical stores within 2 km...";
+      listEl.innerHTML = "";
+
+      const query = `
+        [out:json][timeout:15];
+        (
+          node["amenity"="pharmacy"](around:2000,${lat},${lon});
+          way["amenity"="pharmacy"](around:2000,${lat},${lon});
+        );
+        out center;
+      `;
+
+      const res = await fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: query
+      });
+      const data = await res.json();
+
+      const stores = (data.elements || [])
+        .map((el) => {
+          const sLat = el.lat ?? el.center?.lat;
+          const sLon = el.lon ?? el.center?.lon;
+          if (sLat == null || sLon == null) return null;
+          return {
+            name: el.tags?.name || "Medical Store",
+            phone: el.tags?.phone || el.tags?.["contact:phone"] || "",
+            lat: sLat,
+            lon: sLon,
+            km: distanceKm(lat, lon, sLat, sLon)
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.km - b.km);
+
+      if (!stores.length) {
+        statusEl.textContent = "No medical stores found within 2 km in OpenStreetMap data.";
+        return;
+      }
+
+      statusEl.textContent = `Found ${stores.length} store(s) within 2 km — nearest: ${stores[0].name} (${stores[0].km.toFixed(2)} km).`;
+
+      stores.forEach((store, idx) => {
+        const marker = L.marker([store.lat, store.lon])
+          .bindPopup(`<strong>${esc(store.name)}</strong><br>${store.km.toFixed(2)} km away`)
+          .addTo(pharmacyLayer);
+
+        const mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lon}&destination=${store.lat},${store.lon}`;
+        const li = document.createElement("li");
+        li.className = "flex items-center justify-between gap-2 p-3 rounded-2xl card-panel cursor-pointer";
+        li.innerHTML = `
+          <div>
+            <div class="font-bold">${idx + 1}. ${esc(store.name)}</div>
+            <div class="text-[11px]" style="color: var(--text-secondary);">${store.km.toFixed(2)} km${store.phone ? ` · ${esc(store.phone)}` : ""}</div>
+          </div>
+          <a href="${mapsUrl}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="px-2.5 py-1.5 rounded-xl font-bold btn-forest">Directions</a>
+        `;
+        li.addEventListener("click", () => {
+          pharmacyMap.setView([store.lat, store.lon], 16);
+          marker.openPopup();
+        });
+        listEl.appendChild(li);
+      });
+    }
+
+    document.getElementById("btn-find-pharmacies")?.addEventListener("click", () => {
+      const statusEl = document.getElementById("pharmacy-status");
+      if (!navigator.geolocation) {
+        statusEl.textContent = "Geolocation is not supported in this browser.";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          initPharmacyMap(coords.latitude, coords.longitude);
+          loadNearbyPharmacies(coords.latitude, coords.longitude).catch(() => {
+            statusEl.textContent = "Could not load nearby stores right now.";
+          });
+        },
+        (err) => {
+          statusEl.textContent = `Location permission needed (${err.message}).`;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
+    /* =====================================================================
        RENDER
        ===================================================================== */
     function renderCurrentView() {
@@ -1918,6 +2027,10 @@
           }
         );
       });
+
+      if (pharmacyMap) {
+        setTimeout(() => pharmacyMap && pharmacyMap.invalidateSize(), 120);
+      }
     }
 
     function renderModalChoices() {
