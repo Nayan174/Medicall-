@@ -910,7 +910,10 @@
       });
       if (tab === "map") {
         initMapIfNeeded();
-        setTimeout(() => { mcMap?.invalidateSize(); }, 180);
+        requestAnimationFrame(() => {
+          mcMap?.invalidateSize(true);
+          setTimeout(() => mcMap?.invalidateSize(true), 220);
+        });
       }
       if (tab === "calendar" && typeof window.MEDICALL_ADDON_REFRESH === "function") {
         window.MEDICALL_ADDON_REFRESH(false);
@@ -1257,7 +1260,7 @@
     // LIVE 2 KM MAP
     let mcMap = null, userMarker = null, accuracyCircle = null, radiusCircle = null, placesLayer = null;
     let mapLocation = null, mapRadiusKm = 2, mapCategory = "all", mapPlaces = [], selectedPlaceId = null;
-    let geoWatchId = null, lastFetchedKey = null;
+    let geoWatchId = null, lastFetchedKey = null, overpassAbort = null;
 
     const SPECIALISTS = [
       { id: "general", keywords: ["general", "internal", "family", "physician", "mbbs", "primary"] },
@@ -1282,17 +1285,31 @@
     const fmtDist = (m) => m < 1000 ? `${m} m` : `${(m / 1000).toFixed(2)} km`;
 
     function initMapIfNeeded() {
-      if (mcMap || typeof L === "undefined") return;
-      mcMap = L.map("mcLeafletMap", { center: [21.0445, 75.0606], zoom: 14, zoomControl: false });
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" }).addTo(mcMap);
-      L.control.zoom({ position: "bottomright" }).addTo(mcMap);
-      placesLayer = L.layerGroup().addTo(mcMap);
-      mcMap.on("click", (e) => {
-        mapLocation = { lat: e.latlng.lat, lng: e.latlng.lng, accuracy: null, source: "manual" };
-        updateMapLocationLayers(true);
-        fetchNearbyPlaces(true);
+      const notice = document.getElementById("mapNoticeBanner");
+      if (typeof L === "undefined") {
+        if (notice) { notice.textContent = "Leaflet map library load झाली नाही. Internet / CDN तपासा."; notice.classList.remove("hidden"); }
+        return;
+      }
+      if (!mcMap) {
+        mcMap = L.map("mcLeafletMap", { center: [21.0445, 75.0606], zoom: 14, zoomControl: false });
+        const osmLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" });
+        const fallbackTiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap" });
+        osmLayer.on("tileerror", () => { if (!mcMap.hasLayer(fallbackTiles)) fallbackTiles.addTo(mcMap); });
+        osmLayer.addTo(mcMap);
+        L.control.zoom({ position: "bottomright" }).addTo(mcMap);
+        placesLayer = L.layerGroup().addTo(mcMap);
+        mcMap.on("click", (e) => {
+          mapLocation = { lat: e.latlng.lat, lng: e.latlng.lng, accuracy: null, source: "manual" };
+          document.getElementById("mapGpsStatus").textContent = t("manualLoc");
+          updateMapLocationLayers(true);
+          fetchNearbyPlaces(true);
+        });
+        locateMe();
+      }
+      requestAnimationFrame(() => {
+        mcMap?.invalidateSize(true);
+        setTimeout(() => mcMap?.invalidateSize(true), 220);
       });
-      locateMe();
     }
 
     function locateMe() {
@@ -1300,7 +1317,7 @@
       const fallback = { lat: 21.0445, lng: 75.0606, accuracy: null, source: "manual" };
       if (!navigator.geolocation) {
         statusEl.textContent = t("manualLoc");
-        if (!mapLocation) mapLocation = fallback;
+        mapLocation = mapLocation || fallback;
         updateMapLocationLayers(true); fetchNearbyPlaces(true);
         return;
       }
@@ -1311,18 +1328,17 @@
           mapLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy, source: "gps" };
           statusEl.textContent = t("liveGps");
           statusEl.style.color = "#0284c7";
-          updateMapLocationLayers(true);
-          fetchNearbyPlaces(true);
+          document.getElementById("mapNoticeBanner")?.classList.add("hidden");
+          updateMapLocationLayers(true); fetchNearbyPlaces(true);
         },
         () => {
           statusEl.textContent = t("manualLoc");
           const notice = document.getElementById("mapNoticeBanner");
-          notice.textContent = "Location permission denied. Search your city/area or click anywhere on the map.";
-          notice.classList.remove("hidden");
-          if (!mapLocation) mapLocation = fallback;
+          if (notice) { notice.textContent = "GPS permission मिळाली नाही — Amalner fallback वापरला आहे. Search करा किंवा map वर click करा."; notice.classList.remove("hidden"); }
+          mapLocation = mapLocation || fallback;
           updateMapLocationLayers(true); fetchNearbyPlaces(true);
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 15000 }
       );
       geoWatchId = navigator.geolocation.watchPosition(
         (pos) => {
@@ -1381,33 +1397,42 @@
     async function fetchNearbyPlaces(force = false) {
       if (!mapLocation) return;
       const key = `${mapLocation.lat.toFixed(3)},${mapLocation.lng.toFixed(3)}_${mapRadiusKm}`;
-      if (!force && key === lastFetchedKey) return;
+      if (!force && key === lastFetchedKey && mapPlaces.length) { renderMapPlaces(); return; }
       lastFetchedKey = key;
+
+      if (overpassAbort) overpassAbort.abort();
+      overpassAbort = new AbortController();
+      const timer = setTimeout(() => overpassAbort.abort(), 12000);
 
       const loading = document.getElementById("mapLoadingBadge");
       const notice = document.getElementById("mapNoticeBanner");
-      loading.classList.remove("hidden");
-      notice.classList.add("hidden");
+      loading?.classList.remove("hidden");
+      notice?.classList.add("hidden");
 
       const r = mapRadiusKm * 1000;
-      const query = `[out:json][timeout:18];(node["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${mapLocation.lat},${mapLocation.lng});way["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${mapLocation.lat},${mapLocation.lng});node["healthcare"~"pharmacy|hospital|clinic|doctor|dentist|centre"](around:${r},${mapLocation.lat},${mapLocation.lng}););out center tags 120;`;
+      const query = `[out:json][timeout:12];(node["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${mapLocation.lat},${mapLocation.lng});way["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${mapLocation.lat},${mapLocation.lng});node["healthcare"~"pharmacy|hospital|clinic|doctor|dentist|centre"](around:${r},${mapLocation.lat},${mapLocation.lng}););out center tags 120;`;
       const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://lz4.overpass-api.de/api/interpreter"];
 
       let fetched = null;
       for (const ep of endpoints) {
         try {
-          const res = await fetch(ep, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" }, body: `data=${encodeURIComponent(query)}` });
+          const res = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: `data=${encodeURIComponent(query)}`,
+            signal: overpassAbort.signal
+          });
           if (!res.ok) continue;
           const json = await res.json();
-          fetched = json.elements || [];
-          break;
+          if (Array.isArray(json.elements)) { fetched = json.elements; break; }
         } catch (_) {}
       }
-      loading.classList.add("hidden");
+      clearTimeout(timer);
+      loading?.classList.add("hidden");
 
       if (!fetched) {
-        notice.textContent = "Could not reach live OpenStreetMap server. Check your internet and tap ↻ Refresh.";
-        notice.classList.remove("hidden");
+        if (notice) { notice.textContent = "Overpass API busy/timeout आहे. काही सेकंदांनी ↻ Refresh दाबा किंवा area search वापरा."; notice.classList.remove("hidden"); }
+        renderMapPlaces();
         return;
       }
 
