@@ -13,6 +13,7 @@ const ENABLE_DEMO = process.env.ENABLE_DEMO !== "false";
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const SCHEDULES = ["morning", "afternoon", "evening", "night", "seasonal"];
 const TUNES = ["classic_siren", "futuristic_chime", "deep_horn"];
+const DOSE_STATUSES = ["taken", "pending", "missed"];
 
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
@@ -74,6 +75,15 @@ const newMed = (o) => ({
   taken: false, takenDate: null, lastTriggeredMinute: "", photo: createMedicineSVG(o.name || "MED"), ...o
 });
 
+function ensureUserDefaults(u) {
+  if (!u.emergencyContact) {
+    u.emergencyContact = u.caregiver
+      ? { name: "Caregiver", phone: String(u.caregiver) }
+      : { name: "DGDFG", phone: "45874584" };
+  }
+  if (!Array.isArray(u.doseLogs)) u.doseLogs = [];
+}
+
 /* ---------- storage: cached, atomic, corruption-safe ---------- */
 let db;
 function load() {
@@ -89,17 +99,22 @@ function load() {
       users: [{
         id: "u_demo_1", name: "Aarav Kulkarni", identifier: "patient@medicall.app",
         passwordHash: hashPassword(crypto.randomBytes(16).toString("hex")), caregiver: "+91 98220 45120",
+        emergencyContact: { name: "DGDFG", phone: "45874584" },
         preferredDose: "1 Tablet", mealInstruction: "after", lastLogin: new Date().toISOString(),
         medicines: [
           newMed({ name: "Dolo 650", schedules: ["morning", "night"], alarmTime: "09:00", photo: createMedicineSVG("DOLO 650") }),
           newMed({ name: "Pan-D Capsule", dose: "1 Capsule", meal: "before", schedules: ["morning", "evening"], alarmTime: "08:00", photo: createMedicineSVG("PAN-D") })
-        ]
+        ],
+        doseLogs: []
       }]
     };
     save();
   }
-  // migrate legacy plaintext passwords
-  db.users.forEach((u) => { if (u.password) { u.passwordHash = hashPassword(u.password); delete u.password; } });
+  // migrate legacy plaintext passwords & ensure defaults
+  db.users.forEach((u) => {
+    if (u.password) { u.passwordHash = hashPassword(u.password); delete u.password; }
+    ensureUserDefaults(u);
+  });
   save();
 }
 function save() {
@@ -149,7 +164,9 @@ const adminOnly = (req, res, next) => (req.auth.role === "admin" ? next() : res.
 function ownUser(req, res, next) {
   if (req.auth.role !== "patient" || req.auth.id !== req.params.userId) return res.status(403).json({ error: "Forbidden" });
   req.user = db.users.find((u) => u.id === req.params.userId);
-  return req.user ? next() : res.status(404).json({ error: "User not found" });
+  if (!req.user) return res.status(404).json({ error: "User not found" });
+  ensureUserDefaults(req.user);
+  return next();
 }
 
 /* ---------- validation ---------- */
@@ -175,6 +192,21 @@ function cleanMed(b, partial) {
   return o;
 }
 
+function cleanDoseLog(b) {
+  const bad = (m) => { throw Object.assign(new Error(m), { status: 400 }); };
+  const date = str(b.date, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) bad("Date must be YYYY-MM-DD");
+  const time = str(b.time || "09:00", 5);
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) bad("Time must be HH:MM");
+  const medicineName = str(b.medicineName, 80);
+  if (!medicineName) bad("Medicine name is required");
+  const dose = str(b.dose, 40) || "1 Tablet";
+  const meal = ["before", "after"].includes(b.meal) ? b.meal : "after";
+  const status = DOSE_STATUSES.includes(b.status) ? b.status : "taken";
+  const medId = b.medId ? str(b.medId, 64) : null;
+  return { date, time, medId, medicineName, dose, meal, status };
+}
+
 /* ---------- routes ---------- */
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.get("/api/config", (req, res) => res.json({ adminConfig: db.adminConfig, demoEnabled: ENABLE_DEMO }));
@@ -185,6 +217,7 @@ app.post("/api/auth/login", rateLimit(10, 15 * 60e3), (req, res) => {
   const id = str(req.body.identifier, 120).toLowerCase();
   const u = db.users.find((x) => x.identifier.toLowerCase() === id);
   if (!u || !verifyPassword(req.body.password, u.passwordHash)) return res.status(401).json({ error: "Invalid credentials" });
+  ensureUserDefaults(u);
   u.lastLogin = new Date().toISOString(); save();
   res.json(session(u));
 });
@@ -192,6 +225,7 @@ app.post("/api/auth/login", rateLimit(10, 15 * 60e3), (req, res) => {
 app.post("/api/auth/demo", rateLimit(30, 15 * 60e3), (req, res) => {
   const u = ENABLE_DEMO && db.users[0];
   if (!u) return res.status(404).json({ error: "Demo is disabled" });
+  ensureUserDefaults(u);
   u.lastLogin = new Date().toISOString(); save();
   res.json(session(u));
 });
@@ -202,10 +236,14 @@ app.post("/api/auth/register", rateLimit(10, 60 * 60e3), (req, res) => {
   if (password.length < 6 || password.length > 128) return res.status(400).json({ error: "Password must be 6-128 characters" });
   if (db.users.some((u) => u.identifier.toLowerCase() === identifier.toLowerCase())) return res.status(409).json({ error: "User already exists" });
   const dose = str(req.body.preferredDose, 40) || "1 Tablet", meal = req.body.mealInstruction === "before" ? "before" : "after";
+  const caregiver = str(req.body.caregiver, 40);
   const u = {
     id: "u_" + crypto.randomUUID(), name, identifier, passwordHash: hashPassword(password),
-    caregiver: str(req.body.caregiver, 40), preferredDose: dose, mealInstruction: meal, lastLogin: new Date().toISOString(),
-    medicines: [newMed({ name: "Daily Multivitamin", dose, meal, photo: createMedicineSVG("VITAMIN") })]
+    caregiver,
+    emergencyContact: caregiver ? { name: "Caregiver", phone: caregiver } : { name: "DGDFG", phone: "45874584" },
+    preferredDose: dose, mealInstruction: meal, lastLogin: new Date().toISOString(),
+    medicines: [newMed({ name: "Daily Multivitamin", dose, meal, photo: createMedicineSVG("VITAMIN") })],
+    doseLogs: []
   };
   db.users.push(u); save();
   res.status(201).json(session(u));
@@ -218,6 +256,63 @@ app.post("/api/auth/admin", rateLimit(5, 15 * 60e3), (req, res) => {
 });
 
 app.get("/api/users/:userId", auth, ownUser, (req, res) => res.json({ user: publicUser(req.user), adminConfig: db.adminConfig }));
+
+app.put("/api/users/:userId/emergency-contact", auth, ownUser, (req, res) => {
+  const name = str(req.body.name, 60);
+  const phone = str(req.body.phone, 25).replace(/[^\d+\-\s()]/g, "");
+  if (!name || !phone) return res.status(400).json({ error: "Contact name and phone are required" });
+  req.user.emergencyContact = { name, phone };
+  save();
+  res.json({ emergencyContact: req.user.emergencyContact });
+});
+
+app.get("/api/users/:userId/dose-logs", auth, ownUser, (req, res) => {
+  const month = str(req.query.month, 7);
+  const doseLogs = month && /^\d{4}-\d{2}$/.test(month)
+    ? req.user.doseLogs.filter((l) => l.date.startsWith(month))
+    : req.user.doseLogs;
+  res.json({ doseLogs });
+});
+
+app.post("/api/users/:userId/dose-logs", auth, ownUser, (req, res, next) => {
+  try {
+    if (req.user.doseLogs.length >= 5000) return res.status(400).json({ error: "Dose log limit reached" });
+    const entry = {
+      id: "dl_" + crypto.randomUUID(),
+      ...cleanDoseLog(req.body),
+      manual: req.body.manual !== false,
+      updatedAt: new Date().toISOString()
+    };
+    req.user.doseLogs.push(entry);
+    save();
+    res.status(201).json({ log: entry, doseLogs: req.user.doseLogs });
+  } catch (e) { next(e); }
+});
+
+app.patch("/api/users/:userId/dose-logs/:logId", auth, ownUser, (req, res) => {
+  const entry = req.user.doseLogs.find((l) => l.id === req.params.logId);
+  if (!entry) return res.status(404).json({ error: "Dose log not found" });
+  if (req.body.status !== undefined) {
+    if (!DOSE_STATUSES.includes(req.body.status)) return res.status(400).json({ error: "Invalid status" });
+    entry.status = req.body.status;
+  }
+  if (req.body.time !== undefined) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(req.body.time)) return res.status(400).json({ error: "Invalid time" });
+    entry.time = req.body.time;
+  }
+  if (req.body.dose !== undefined) entry.dose = str(req.body.dose, 40) || entry.dose;
+  entry.updatedAt = new Date().toISOString();
+  save();
+  res.json({ log: entry, doseLogs: req.user.doseLogs });
+});
+
+app.delete("/api/users/:userId/dose-logs/:logId", auth, ownUser, (req, res) => {
+  const before = req.user.doseLogs.length;
+  req.user.doseLogs = req.user.doseLogs.filter((l) => l.id !== req.params.logId);
+  if (req.user.doseLogs.length === before) return res.status(404).json({ error: "Dose log not found" });
+  save();
+  res.json({ doseLogs: req.user.doseLogs });
+});
 
 app.post("/api/users/:userId/medicines", auth, ownUser, (req, res, next) => {
   try {
