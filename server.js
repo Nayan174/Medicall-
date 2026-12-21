@@ -141,8 +141,8 @@ app.use((req, res, next) => {
       "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
       "font-src 'self' https://fonts.gstatic.com data:",
-      "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com",
-      "connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://lz4.overpass-api.de https://nominatim.openstreetmap.org",
+      "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com https://*.basemaps.cartocdn.com https://server.arcgisonline.com",
+      "connect-src 'self' https://unpkg.com https://overpass-api.de https://overpass.kumi.systems https://lz4.overpass-api.de https://nominatim.openstreetmap.org",
       "frame-ancestors 'none'"
     ].join("; ")
   });
@@ -216,9 +216,62 @@ function cleanDoseLog(b) {
   return { date, time, medId, medicineName, dose, meal, status };
 }
 
+/* ---------- nearby places proxy (cached) ---------- */
+const placesCache = new Map();
+const OVERPASS_ENDPOINTS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://lz4.overpass-api.de/api/interpreter"
+];
+
 /* ---------- routes ---------- */
 app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 app.get("/api/config", (req, res) => res.json({ adminConfig: db.adminConfig, demoEnabled: ENABLE_DEMO }));
+
+app.get("/api/places", rateLimit(40, 60e3), async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  const radiusKm = Math.min(10, Math.max(1, Number(req.query.radiusKm) || 2));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+    return res.status(400).json({ error: "Invalid lat/lng" });
+  }
+  if (placesCache.size > 500) placesCache.clear();
+
+  const key = `${lat.toFixed(3)},${lng.toFixed(3)}_${radiusKm}`;
+  const cached = placesCache.get(key);
+  if (cached && Date.now() - cached.ts < 10 * 60 * 1000) {
+    return res.json({ elements: cached.elements, cached: true });
+  }
+
+  const r = radiusKm * 1000;
+  const query = `[out:json][timeout:15];(node["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${lat},${lng});way["amenity"~"pharmacy|hospital|clinic|doctors|dentist"](around:${r},${lat},${lng});node["healthcare"~"pharmacy|hospital|clinic|doctor|dentist|centre"](around:${r},${lat},${lng}););out center tags 120;`;
+
+  for (const ep of OVERPASS_ENDPOINTS) {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 9000);
+      const rResp = await fetch(ep, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+          "User-Agent": "MediCall-App/1.1 (contact@medicall.app)"
+        },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: ctrl.signal
+      });
+      clearTimeout(t);
+      if (!rResp.ok) continue;
+      const data = await rResp.json();
+      if (Array.isArray(data.elements)) {
+        placesCache.set(key, { ts: Date.now(), elements: data.elements });
+        return res.json({ elements: data.elements, cached: false });
+      }
+    } catch (_) {}
+  }
+
+  if (cached) return res.json({ elements: cached.elements, cached: true, stale: true });
+  return res.status(503).json({ error: "Nearby map providers are temporarily busy" });
+});
 
 const session = (u) => ({ user: publicUser(u), adminConfig: db.adminConfig, token: signToken("patient", u.id) });
 
