@@ -10,6 +10,7 @@ const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const DB_FILE = path.join(DATA_DIR, "db.json");
 const ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@medicall.app").trim().toLowerCase();
 const ENABLE_DEMO = process.env.ENABLE_DEMO !== "false";
+const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "Patient@123";
 const TOKEN_TTL_MS = 7 * 24 * 3600 * 1000;
 const SCHEDULES = ["morning", "afternoon", "evening", "night", "seasonal"];
 const TUNES = ["classic_siren", "futuristic_chime", "deep_horn"];
@@ -98,7 +99,7 @@ function load() {
       adminConfig: { fixedTune: "classic_siren", forceLoud: true },
       users: [{
         id: "u_demo_1", name: "Aarav Kulkarni", identifier: "patient@medicall.app",
-        passwordHash: hashPassword(crypto.randomBytes(16).toString("hex")), caregiver: "+91 98220 45120",
+        passwordHash: hashPassword(DEMO_PASSWORD), caregiver: "+91 98220 45120",
         emergencyContact: { name: "DGDFG", phone: "45874584" },
         preferredDose: "1 Tablet", mealInstruction: "after", lastLogin: new Date().toISOString(),
         medicines: [
@@ -110,7 +111,6 @@ function load() {
     };
     save();
   }
-  // migrate legacy plaintext passwords & ensure defaults
   db.users.forEach((u) => {
     if (u.password) { u.passwordHash = hashPassword(u.password); delete u.password; }
     ensureUserDefaults(u);
@@ -136,7 +136,15 @@ app.use((req, res, next) => {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer",
-    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'"
+    "Content-Security-Policy": [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
+      "font-src 'self' https://fonts.gstatic.com data:",
+      "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://unpkg.com",
+      "connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://lz4.overpass-api.de https://nominatim.openstreetmap.org",
+      "frame-ancestors 'none'"
+    ].join("; ")
   });
   next();
 });
@@ -146,6 +154,7 @@ app.use(express.static(path.join(__dirname, "public"), { maxAge: "1h" }));
 const hits = new Map();
 function rateLimit(max, windowMs) {
   return (req, res, next) => {
+    if (hits.size > 5000) hits.clear();
     const k = req.ip + req.path, now = Date.now();
     const h = (hits.get(k) || []).filter((t) => now - t < windowMs);
     if (h.length >= max) return res.status(429).json({ error: "Too many attempts. Try again later." });
@@ -222,9 +231,10 @@ app.post("/api/auth/login", rateLimit(10, 15 * 60e3), (req, res) => {
   res.json(session(u));
 });
 
-app.post("/api/auth/demo", rateLimit(30, 15 * 60e3), (req, res) => {
-  const u = ENABLE_DEMO && db.users[0];
-  if (!u) return res.status(404).json({ error: "Demo is disabled" });
+app.post("/api/auth/demo", rateLimit(15, 15 * 60e3), (req, res) => {
+  if (!ENABLE_DEMO) return res.status(404).json({ error: "Demo is disabled" });
+  const u = db.users.find((x) => x.id === "u_demo_1") || db.users[0];
+  if (!u) return res.status(404).json({ error: "Demo user unavailable" });
   ensureUserDefaults(u);
   u.lastLogin = new Date().toISOString(); save();
   res.json(session(u));
